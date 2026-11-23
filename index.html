@@ -99,11 +99,28 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-t
 .zn{margin-top:6px;font-size:10px;color:var(--van);word-break:break-all}
 .toast{position:fixed;left:50%;bottom:calc(var(--nh) + var(--sb) + 70px);z-index:20;transform:translate(-50%,20px);opacity:0;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--acc);transition:.25s;pointer-events:none;max-width:90vw;text-align:center;font-size:11px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Overlay peringatan maintenance halaman beranda */
+.maintenance-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.56);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);opacity:1;animation:maintenanceFade .35s ease both}
+.maintenance-box{position:relative;width:min(420px,100%);padding:25px 19px 18px;text-align:center;border:1px solid color-mix(in srgb,var(--acc) 65%,white 15%);border-radius:22px;background:linear-gradient(155deg,rgba(35,27,46,.96),rgba(10,9,14,.96));box-shadow:0 18px 65px rgba(0,0,0,.62),0 0 32px var(--glow),inset 0 1px 0 rgba(255,255,255,.16);animation:maintenanceFloat 3.2s ease-in-out infinite}
+.maintenance-mark{width:48px;height:48px;margin:0 auto 13px;display:grid;place-items:center;border-radius:15px;border:1px solid rgba(255,210,130,.5);background:linear-gradient(145deg,rgba(255,190,90,.22),rgba(110,58,18,.2));color:#ffd18b;font-size:28px;font-weight:900;text-shadow:0 0 14px rgba(255,176,76,.5);box-shadow:0 0 22px rgba(255,176,76,.12)}
+.maintenance-box h2{font-size:14px;line-height:1.5;letter-spacing:.75px;color:var(--van);margin:0 0 9px}
+.maintenance-box p{font-size:11px;line-height:1.7;letter-spacing:.45px;color:#e5dbea;margin:0 0 17px}
+.maintenance-box .btn{min-width:145px}
+@keyframes maintenanceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes maintenanceFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wp" id="wp"></div><div class="wpv"></div>
+<div class="maintenance-overlay" id="maintenanceNotice" role="dialog" aria-modal="true" aria-labelledby="maintenanceTitle">
+  <div class="maintenance-box">
+    <div class="maintenance-mark" aria-hidden="true">!</div>
+    <h2 id="maintenanceTitle">KATEGORI INI SEDANG MAINTENANCE</h2>
+    <p>SILAHKAN TUNGGU SEKITAR 12.00 - 1.00</p>
+    <button class="btn fx" id="closeMaintenance" type="button">MENGERTI</button>
+  </div>
+</div>
 <header class="top">
   <img class="logo" id="logo" alt="JG">
   <div class="cw"><button class="cbtn fx" id="cbtn" aria-label="Warna web"></button>
@@ -727,6 +744,11 @@ $("#menuBtn").onclick=()=>side(true);$("#scrim").onclick=()=>side(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"){side(false);modal("#m1",false)}});
 addEventListener("pageshow",back);
 addEventListener("pointerdown",e=>{const b=e.target.closest(".fx");if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rp";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";b.append(s);setTimeout(()=>s.remove(),520)});
+const maintenanceNotice=document.getElementById("maintenanceNotice");
+const closeMaintenance=()=>{if(maintenanceNotice)maintenanceNotice.hidden=true};
+document.getElementById("closeMaintenance").addEventListener("click",closeMaintenance);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&maintenanceNotice&&!maintenanceNotice.hidden)closeMaintenance()});
+
 theme(ld("jg3_t")||"ungu");prune();render();show("home");back();
 </script>
 </body>
