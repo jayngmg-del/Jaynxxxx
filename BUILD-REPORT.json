@@ -1,0 +1,175 @@
+{
+  "target": "JG CONFIG STUDIO original uploaded index.html",
+  "source_bytes": 1612957,
+  "source_sha256": "d94af41dd8227272a16b3251cb418c70df034d9cee17cb2bf57d8df014946483",
+  "final_html_bytes": 1804714,
+  "styles_unchanged": true,
+  "ui_catalog_items": {
+    "alok": 170,
+    "ignis": 119
+  },
+  "alok_mapping": [
+    {
+      "field": "top",
+      "items": 40,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "bottom",
+      "items": 36,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "mask",
+      "items": 18,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "face",
+      "items": 2,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "action",
+      "items": 28,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "shoes",
+      "items": 21,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    },
+    {
+      "field": "hair",
+      "items": 25,
+      "idMissing": 0,
+      "inventoryMissing": 0,
+      "patchMissing": 0
+    }
+  ],
+  "engine_scripts": {
+    "alok_worker_embedded": true,
+    "alok_payload_loader": true,
+    "alok_export_worker_bridge": true,
+    "alok_package_download": true,
+    "ignis_runtime_loader": true
+  },
+  "assets": {
+    "wardrobe-b6178fca57b6.gz": {
+      "bytes": 197175,
+      "sha256": "615cf22444740ca86527b242e4f7156454a0d32a73a1ae9a4a60148a0c795620"
+    },
+    "export-f5626d75adfe-0.bin": {
+      "bytes": 16000000,
+      "sha256": "1832790373d32ec2591c459c69969fc3eed0847e715c442da8ac838c646963a0"
+    },
+    "export-f5626d75adfe-1.bin": {
+      "bytes": 10621670,
+      "sha256": "d73ed2527e13a571b40fda473355f7107054411fe685f7038b28a124e87907ec"
+    },
+    "ignis-runtime-payload.bin": {
+      "bytes": 23180836,
+      "sha256": "6c1e8b30e738ecbb2f515a474470a041b5b8d6c6e92ed3441821d2c9308f97d4"
+    },
+    "catalog.part-1.bin": {
+      "bytes": 20971520,
+      "sha256": "b0606a4454f3326cd7ee8b960d7ae608ceca17faa68533e7a89225e9f46a9215"
+    },
+    "catalog.part-2.bin": {
+      "bytes": 20971520,
+      "sha256": "2eada9cf03fe6ba081724345fe2fd5f822253fc3140069cb25ebdd31e48e6714"
+    },
+    "catalog.part-3.bin": {
+      "bytes": 10920346,
+      "sha256": "d7022fe1963ba9dc07e4edb9ec42a7b427cf3fad5cb539de3cf353a54258e208"
+    }
+  },
+  "export_smoke_tests": {
+    "alok_ff_ori": {
+      "zipBytes": 1896371,
+      "crcError": null,
+      "entries": [
+        "com.dts.freefireth/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_66.~2FgZGUNE8yrNe5kuEQXPUJLuAIXs~3D",
+        "CONFIG MEMILIKI WM KARAKTER.TXT"
+      ],
+      "bundles": [
+        {
+          "path": "com.dts.freefireth/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_66.~2FgZGUNE8yrNe5kuEQXPUJLuAIXs~3D",
+          "bytes": 1895777,
+          "magic": "UnityFS"
+        }
+      ],
+      "sha256": "6cdfa969ef1562da41d4a6f87c896350b7f1d13f6bfed0a6b9af645d1eff0833"
+    },
+    "alok_ff_max": {
+      "zipBytes": 1893308,
+      "crcError": null,
+      "entries": [
+        "com.dts.freefiremax/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_66.YmCW8vgAkcbCpUFg5FgLzgOYW9w~3D",
+        "CONFIG MEMILIKI WM KARAKTER.TXT"
+      ],
+      "bundles": [
+        {
+          "path": "com.dts.freefiremax/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_66.YmCW8vgAkcbCpUFg5FgLzgOYW9w~3D",
+          "bytes": 1892716,
+          "magic": "UnityFS"
+        }
+      ],
+      "sha256": "ed309e8f92c325e735b3c2e9bdedb6b48e3bebdb01d16ed147e6505aa1a701fe"
+    },
+    "ignis_ff_ori": {
+      "zipBytes": 1166203,
+      "crcError": null,
+      "entries": [
+        "com.dts.freefireth/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_68.70RbouSWSfUkcSXmu2Rq9P3BzsI~3D"
+      ],
+      "bundles": [
+        {
+          "path": "com.dts.freefireth/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_68.70RbouSWSfUkcSXmu2Rq9P3BzsI~3D",
+          "bytes": 1779962,
+          "magic": "UnityFS"
+        }
+      ],
+      "sha256": "8a2b041b3a1d119bd7e9c3996f82334e85d52e411dfb0e6e9b3420b7a80431bf"
+    },
+    "ignis_ff_max": {
+      "zipBytes": 1235787,
+      "crcError": null,
+      "entries": [
+        "com.dts.freefiremax/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_68.imO8f0cC88zrHTMNAmUIAykfrak~3D"
+      ],
+      "bundles": [
+        {
+          "path": "com.dts.freefiremax/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/optionalab_avatar_68.imO8f0cC88zrHTMNAmUIAykfrak~3D",
+          "bytes": 1856081,
+          "magic": "UnityFS"
+        }
+      ],
+      "sha256": "fc574fccb713eae30b6a9eeea93b53c1b9c6d650394d37c8740bb5e93889ab58"
+    }
+  },
+  "visual_contract": {
+    "all_style_tags_identical_to_original": true,
+    "main_page_brand": "JG CONFIG STUDIO",
+    "layout_and_catalog_markup_from_original": true,
+    "only_process_modal_received_required_download_controls": true
+  },
+  "notes": [
+    "Engine smoke tests were run in a browser harness. They validate generated archive structure and UnityFS headers; they are not a physical Free Fire gameplay test.",
+    "The ALOK smoke test selects one non-default hair patch with other fields set to their machine defaults for each platform.",
+    "The IGNIS smoke test selects top:10 for each platform.",
+    "The source reference HTML supplied later in the conversation was used only as an engine source. The packaged target is the original JG CONFIG STUDIO upload."
+  ]
+}
