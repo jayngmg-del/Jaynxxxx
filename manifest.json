@@ -1,0 +1,43 @@
+{
+  "model_parts": [
+    {
+      "file": "alok-model.gz.part01",
+      "bytes": 3000000,
+      "sha256": "cca4341c70f6bbddffdb19ca7b02f3f6153a9dd66402e818f96a9b335099d39c"
+    },
+    {
+      "file": "alok-model.gz.part02",
+      "bytes": 2518546,
+      "sha256": "bae93bfb1d7184f698b7b499bd19d5d48a58c3d0cd55fdfc729d53eabbcae51d"
+    }
+  ],
+  "runtime_parts": [
+    {
+      "file": "alok-runtime.zip.part01",
+      "bytes": 3000000,
+      "sha256": "d295440a05a10b5bfe4c06a74a06854c7408437b884c0b429dbe20698efed236"
+    },
+    {
+      "file": "alok-runtime.zip.part02",
+      "bytes": 3000000,
+      "sha256": "0d36f25e047e75cb8311eaae6d08fc318e53a8d75df540c23c52b4dd3c52d942"
+    },
+    {
+      "file": "alok-runtime.zip.part03",
+      "bytes": 3000000,
+      "sha256": "eb5e07e6ad621af530beefdf18c2f13c5103c17a97606b60a5ab0e22cc55b8b2"
+    },
+    {
+      "file": "alok-runtime.zip.part04",
+      "bytes": 3000000,
+      "sha256": "e3938a990ee313cbc34823e7388727c5db8678baa5b8d0358731cfdf86351061"
+    },
+    {
+      "file": "alok-runtime.zip.part05",
+      "bytes": 1605001,
+      "sha256": "de39a2d46972bfd0b9fa1c4b2e4e97932cda26ca81747c9e27ab30491635497d"
+    }
+  ],
+  "runtime_zip_entries": 145,
+  "model_json_bytes": 19169133
+}
