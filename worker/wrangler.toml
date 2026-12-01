@@ -10,7 +10,7 @@ ALLOWED_ORIGINS = "https://jayn.my.id,https://www.jayn.my.id"
 [[d1_databases]]
 binding = "DB"
 database_name = "jayn-gmg-chat"
-database_id = "GANTI_DENGAN_DATABASE_ID_CLOUDFLARE"
+database_id = "67fef68b-097b-4933-93c9-d68dacf485c4"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
