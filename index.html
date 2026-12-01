@@ -1681,8 +1681,8 @@ async function runEngine(p){
   }
 }
 // navigasi bawah: beranda + web langsung di dalam halaman
-const IC={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",snd:"M9 18V5l11-2v13M6 21a3 3 0 100-6 3 3 0 000 6zM17 19a3 3 0 100-6 3 3 0 000 6z",gun:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 3v5M12 16v5M3 12h5M16 12h5",txt:"M5 6h14M12 6v14M8.500 20h7",yt:"M3 8a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM10 9v6l5-3z"};
-const NAV=[["home","BERANDA","home"],["w2","GANTI BACKSOUND LOBI","snd","https://x.jaynzz.workers.dev/"],["w3","PEMBUAT CONFIG M1887","gun","https://xx.jayn-js.workers.dev/"],["w4","GANTI TEKS FF","txt","https://txt.jayn.my.id"],["w5","CONFIG DI YOUTUBE","yt","https://jayn-archcf.txtrel8.workers.dev/"]];
+const IC={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",chat:"M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9.1 9.1 0 0 1-4.1-1L3 21l2-5.4a8.5 8.5 0 1 1 16-4.1z",snd:"M9 18V5l11-2v13M6 21a3 3 0 100-6 3 3 0 000 6zM17 19a3 3 0 100-6 3 3 0 000 6z",gun:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 3v5M12 16v5M3 12h5M16 12h5",txt:"M5 6h14M12 6v14M8.500 20h7",yt:"M3 8a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM10 9v6l5-3z"};
+const NAV=[["home","BERANDA","home"],["w6","CHAT","chat","https://jaynzz.lovable.app/chat"],["w2","GANTI BACKSOUND LOBI","snd","https://x.jaynzz.workers.dev/"],["w3","PEMBUAT CONFIG M1887","gun","https://xx.jayn-js.workers.dev/"],["w4","GANTI TEKS FF","txt","https://txt.jayn.my.id"],["w5","CONFIG DI YOUTUBE","yt","https://jayn-archcf.txtrel8.workers.dev/"]];
 NAV.forEach(([id,l,ic])=>{const b=document.createElement("button");b.className="nv fx";b.dataset.id=id;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg><span>${l}</span>`;b.onclick=()=>show(id);$("#nav").append(b)});
 function show(id){
   view=id;const home=id==="home";
