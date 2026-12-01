@@ -23,6 +23,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-t
 .wp{position:fixed;inset:0;z-index:-2;background:var(--bg) center/cover no-repeat}
 .wpv{position:fixed;inset:0;z-index:-1;background:radial-gradient(800px 380px at 50% -120px,var(--glow),transparent 70%),linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.72))}
 .top{position:fixed;top:0;left:0;right:0;z-index:7;height:calc(var(--hh) + var(--st));padding:var(--st) 12px 0;display:flex;align-items:center;gap:10px;background:rgba(8,6,10,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+/* Header merek, pemilih tema, dan menu hanya tampil pada kategori Beranda. */
+body:not(.jg-home-view) .top{display:none!important}
+body:not(.jg-home-view) .web{top:var(--st)!important}
 .logo{height:38px;width:auto;filter:drop-shadow(0 0 10px var(--glow))}
 .menu{display:grid;gap:5px;padding:10px 6px;margin-left:auto}.menu i{display:block;width:21px;height:2px;border-radius:2px;background:var(--van);box-shadow:0 0 8px var(--glow)}
 .cw{position:relative}
@@ -389,7 +392,7 @@ html.jg-paused *,html.jg-paused *::before,html.jg-paused *::after{animation-play
 
 </style>
 </head>
-<body>
+<body class="jg-home-view">
 <audio id="jgBgm" src="assets/music.mp3" preload="auto" loop playsinline></audio>
 <script>
 (()=>{
@@ -1686,6 +1689,7 @@ const NAV=[["home","BERANDA","home"],["w6","CHAT","chat","https://jaynzz.lovable
 NAV.forEach(([id,l,ic])=>{const b=document.createElement("button");b.className="nv fx";b.dataset.id=id;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg><span>${l}</span>`;b.onclick=()=>show(id);$("#nav").append(b)});
 function show(id){
   view=id;const home=id==="home";
+  document.body.classList.toggle("jg-home-view",home);
   document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
   $("#home").hidden=!home;$("#bar").hidden=!home;document.body.classList.toggle("lock",!home);
   document.querySelectorAll(".web").forEach(w=>w.hidden=w.dataset.id!==id);
