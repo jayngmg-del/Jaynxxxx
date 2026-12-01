@@ -1,0 +1,18 @@
+name = "jayn-gmg-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[vars]
+# Isi dengan origin website yang benar. Pisahkan beberapa domain dengan koma.
+ALLOWED_ORIGINS = "https://jayn.my.id,https://www.jayn.my.id"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jayn-gmg-chat"
+database_id = "GANTI_DENGAN_DATABASE_ID_CLOUDFLARE"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "jayn-gmg-chat-media"
