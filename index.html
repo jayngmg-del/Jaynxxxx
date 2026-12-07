@@ -804,6 +804,20 @@ html,body{max-width:100%;overflow-x:hidden}
   pointer-events:none;
 }
 </style>
+
+<style id="jg-safelink-gate-style">
+#jgSafelinkGate{position:fixed;inset:0;z-index:10040;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#jgSafelinkGate .jg-sf-box{position:relative;width:min(330px,calc(100vw - 42px));padding:14px 14px 13px;border:1px solid var(--glow);border-radius:16px;background:radial-gradient(280px 100px at 50% -35px,var(--glow),transparent 75%),linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:0 0 32px -9px var(--glow),inset 0 1px 0 rgba(255,255,255,.1);text-align:center;animation:introIn .25s ease both}
+#jgSafelinkGate .jg-sf-kicker{margin-bottom:9px;color:var(--acc);font-size:8px;font-weight:900;letter-spacing:1.6px}
+#jgSafelinkGate .jg-sf-warning{color:var(--van);font-size:10px;font-weight:900;line-height:1.5;letter-spacing:.35px}
+#jgSafelinkGate .jg-sf-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:11px 0 9px;color:var(--van)}
+#jgSafelinkGate .jg-sf-count strong{font-size:27px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--glow)}
+#jgSafelinkGate .jg-sf-count span{color:var(--muted);font-size:8px;letter-spacing:1px}
+#jgSafelinkGate .jg-sf-track{height:5px;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06)}
+#jgSafelinkGate .jg-sf-fill{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--acc),var(--van));box-shadow:0 0 10px var(--glow);transition:width 1s linear}
+#jgSafelinkGate .jg-sf-foot{margin-top:8px;color:var(--muted);font-size:7px;letter-spacing:.75px}
+@media(prefers-reduced-motion:reduce){#jgSafelinkGate .jg-sf-box{animation:none!important}#jgSafelinkGate .jg-sf-fill{transition:none!important}}
+</style>
 </head>
 <body class="jg-home-view" data-jg-view="hub">
 <audio id="jgBgm" loop="" playsinline="" preload="auto" src="assets/music.mp3"></audio>
@@ -7099,7 +7113,128 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
       setTimeout(()=>itemPanel.scrollIntoView({behavior:'smooth',block:'start'}),80);
     }
   }
-  configButtons.forEach(button=>button.addEventListener('click',()=>chooseConfig(button.dataset.openConfig)));
+  // Gerbang safelink hanya berlaku saat memilih kategori ALOK atau IGNIS.
+  // Setiap pembukaan kategori memakai tautan berikutnya secara berurutan (round-robin).
+  const JG_SAFELINK_URLS=[
+    'https://sfl.gl/sykSwJM',
+    'https://sfl.gl/glgtuf',
+    'https://sfl.gl/chmcxf',
+    'https://sfl.gl/4YyIg',
+    'https://sfl.gl/OZQ5cyN',
+    'https://sfl.gl/dBrmqBpv',
+    'https://sfl.gl/J3mGQl',
+    'https://sfl.gl/cG4O',
+    'https://sfl.gl/cJO5BOx3',
+    'https://sfl.gl/sHDTl',
+    'https://sfl.gl/jsfSIU3e',
+    'https://sfl.gl/F7HlYU',
+    'https://sfl.gl/mTqy',
+    'https://sfl.gl/wFY6',
+    'https://sfl.gl/X8JtK1X',
+    'https://sfl.gl/psfx',
+    'https://sfl.gl/XUSzGpLu',
+    'https://sfl.gl/6EEp',
+    'https://sfl.gl/53VI9K',
+    'https://sfl.gl/XSyh',
+    'https://sfl.gl/ZbzuI',
+    'https://sfl.gl/LxklM0',
+    'https://sfl.gl/0a3MFHg',
+    'https://sfl.gl/xlcYL',
+    'https://sfl.gl/huK3z0a',
+    'https://sfl.gl/wZAo7IAM',
+    'https://sfl.gl/35QR5kx',
+    'https://sfl.gl/q34Y',
+    'https://sfl.gl/6cYJUgP',
+    'https://sfl.gl/JCaIPqi',
+    'https://sfl.gl/gS08C5tp',
+    'https://sfl.gl/Rkz1',
+    'https://sfl.gl/uJfc78U',
+    'https://sfl.gl/d2nULgV',
+    'https://sfl.gl/02cv2L',
+    'https://sfl.gl/64cZzf7z',
+    'https://sfl.gl/Y8MhzF0',
+    'https://sfl.gl/LmjpF6oX',
+    'https://sfl.gl/7xLL',
+    'https://sfl.gl/JtoSz6iB',
+    'https://sfl.gl/xDYSH',
+    'https://sfl.gl/JWt04',
+    'https://sfl.gl/J2TV',
+    'https://sfl.gl/6KLiheUL',
+    'https://sfl.gl/aq2Bnd9',
+    'https://sfl.gl/1hugn',
+    'https://sfl.gl/TV7JWrcy',
+    'https://sfl.gl/9Sm5j'
+  ];
+  const JG_SAFELINK_INDEX_KEY='jg_safelink_round_robin_index_v1';
+  const JG_SAFELINK_RETURN_KEY='jg_pending_safelink_category_v1';
+  function nextSafelinkUrl(){
+    let raw=null;
+    try{raw=localStorage.getItem(JG_SAFELINK_INDEX_KEY);}catch(error){}
+    if(raw===null){try{raw=sessionStorage.getItem(JG_SAFELINK_INDEX_KEY);}catch(error){}}
+    let index=Number.parseInt(raw||'0',10);
+    if(!Number.isFinite(index)||index<0)index=0;
+    const selected=JG_SAFELINK_URLS[index%JG_SAFELINK_URLS.length];
+    const next=String((index+1)%JG_SAFELINK_URLS.length);
+    let saved=false;
+    try{localStorage.setItem(JG_SAFELINK_INDEX_KEY,next);saved=true;}catch(error){}
+    if(!saved){try{sessionStorage.setItem(JG_SAFELINK_INDEX_KEY,next);}catch(error){}}
+    return selected;
+  }
+  let safelinkTimer=null;
+  let safelinkOverlay=null;
+  let pendingSafelinkCategory='';
+
+  function removeSafelinkGate(){
+    if(safelinkTimer!==null){clearInterval(safelinkTimer);safelinkTimer=null;}
+    if(safelinkOverlay){safelinkOverlay.remove();safelinkOverlay=null;}
+  }
+
+  function beginSafelinkGate(kind){
+    if(kind!=='alok'&&kind!=='ignis')return;
+    removeSafelinkGate();
+    let seconds=5;
+    const overlay=document.createElement('div');
+    overlay.id='jgSafelinkGate';
+    overlay.innerHTML='<section class="jg-sf-box" role="dialog" aria-modal="true" aria-labelledby="jgSafelinkWarning"><div class="jg-sf-kicker">SAFELINK ACCESS</div><p class="jg-sf-warning" id="jgSafelinkWarning">SETELAH BERADA DI HALAMAN SAFELINK, KEMBALI LAGI KE WEB INI</p><div class="jg-sf-count"><strong data-sf-count>5</strong><span>DETIK</span></div><div class="jg-sf-track" aria-hidden="true"><span class="jg-sf-fill" data-sf-fill></span></div><div class="jg-sf-foot">SAFELINK AKAN TERBUKA OTOMATIS</div></section>';
+    document.body.append(overlay);
+    safelinkOverlay=overlay;
+    const count=overlay.querySelector('[data-sf-count]');
+    const fill=overlay.querySelector('[data-sf-fill]');
+    safelinkTimer=setInterval(()=>{
+      seconds=Math.max(0,seconds-1);
+      if(count)count.textContent=String(seconds);
+      if(fill)fill.style.width=((5-seconds)*20)+'%';
+      if(seconds>0)return;
+      removeSafelinkGate();
+      pendingSafelinkCategory=kind;
+      try{sessionStorage.setItem(JG_SAFELINK_RETURN_KEY,kind);}catch(error){}
+      window.location.assign(nextSafelinkUrl());
+    },1000);
+  }
+
+  function resumeAfterSafelink(){
+    let kind=pendingSafelinkCategory;
+    try{kind=kind||sessionStorage.getItem(JG_SAFELINK_RETURN_KEY)||'';}catch(error){}
+    if(kind!=='alok'&&kind!=='ignis')return;
+    pendingSafelinkCategory='';
+    try{sessionStorage.removeItem(JG_SAFELINK_RETURN_KEY);}catch(error){}
+    removeSafelinkGate();
+    // Pada browser yang memuat ulang halaman, lewati splash pembuka hanya untuk pemulihan ini.
+    ['jgWelcomeSplash','jgMiddleSplash','jgFirstSplash'].forEach(id=>{
+      const splash=document.getElementById(id);
+      if(splash){splash.style.display='none';splash.classList.remove('out');splash.setAttribute('aria-hidden','true');}
+    });
+    const skinModal=document.getElementById('jgSkinModal');
+    if(skinModal){skinModal.classList.remove('on');skinModal.setAttribute('aria-hidden','true');}
+    document.body.classList.remove('lock');
+    window.setTimeout(()=>chooseConfig(kind),40);
+  }
+
+  configButtons.forEach(button=>button.addEventListener('click',event=>{
+    event.preventDefault();
+    beginSafelinkGate(button.dataset.openConfig);
+  }));
+  window.addEventListener('pageshow',resumeAfterSafelink);
   document.getElementById('jgLocalBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
   document.getElementById('jgReadyBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
   document.getElementById('jgConfigBack')?.addEventListener('click',hideConfigWorkspace);
