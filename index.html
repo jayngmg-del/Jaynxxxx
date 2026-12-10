@@ -728,6 +728,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .it.jg-fishdex-locked::after{content:"BELUM ADA PATCH";position:absolute;top:3px;left:3px;z-index:3;padding:2px 4px;border-radius:4px;background:rgba(80,35,42,.92);color:#ffdbe0;font-size:6px;font-weight:900;letter-spacing:.2px}
 .jg-fishdex-more{grid-column:1/-1;width:100%;min-height:36px;margin-top:5px;border:1px solid var(--glow);border-radius:10px;background:linear-gradient(145deg,var(--glow),var(--panel2));color:var(--van);font-size:9px;font-weight:900;letter-spacing:.5px}
 
+
+/* FishDex V4: lazy item loading and lazy image rendering. */
+.it{position:relative;display:grid;place-items:center;overflow:hidden}
+.it>.jg-item-img{display:block;width:100%;height:100%;padding:4px;object-fit:contain;pointer-events:none}
+.it.jg-fishdex-item{background-image:none!important}
+.jg-fishdex-loading{grid-column:1/-1;min-height:72px;display:grid;place-items:center;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:9px;letter-spacing:.5px;text-align:center}
+.jg-fishdex-more{grid-column:1/-1;width:100%;min-height:36px;margin-top:5px;border:1px solid var(--glow);border-radius:10px;background:linear-gradient(145deg,var(--glow),var(--panel2));color:var(--van);font-size:9px;font-weight:900;letter-spacing:.5px}
+
 </style>
 
 <style id="jg-feature-category-styles">
@@ -2028,9 +2036,9 @@ $("#logo").src=D.logo;document.querySelectorAll("[data-img]").forEach(i=>i.src=D
 // Latar memakai warna tema; wallpaper gambar dinonaktifkan. $("#wp").style.backgroundImage="none";
 
 function theme(t){document.documentElement.dataset.theme=t;sv("jg3_t",t);document.querySelectorAll("#cpop button").forEach(b=>b.classList.toggle("on2",b.dataset.t===t))}
-const cats=()=>((D[ch]||[]).filter(c=>c.items.some(x=>!!x.v?.[ver]||!!x.fishdex)));
-const list=c=>c.items.filter(x=>!!x.v?.[ver]); // Hanya item ini yang boleh masuk mesin ekspor.
-const displayList=c=>c.items.filter(x=>!!x.v?.[ver]||!!x.fishdex); // Item metadata tetap terlihat.
+const cats=()=>((D[ch]||[]).filter(c=>c.items.some(x=>!!x.v?.[ver]||!!x.fishdex)||Number(c.__fishdexCount||0)>0));
+const list=c=>c.items.filter(x=>!!x.v?.[ver]); // Only records with a verified engine patch can be exported.
+const displayList=c=>c.items.filter(x=>!!x.v?.[ver]||!!x.fishdex);
 const find=(c,id)=>c.items.find(x=>x.id===id);
 function prune(){if(ch==="dimitri"||ch==="kapella")return;for(const c of (D[ch]||[])){const s=sel[ch][c.k];if(s&&!list(c).find(x=>x.id===s))delete sel[ch][c.k]}}
 
@@ -2039,35 +2047,51 @@ function drawer(o){
   d.innerHTML=`<button class="hd fx" aria-expanded="${openK===o.k}"><div class="th" ${o.th||""}>${o.txt||""}</div><div><b></b><small class="sub"></small></div>${o.clear?'<span class="clr">LEPAS</span>':'<i class="cv"></i>'}</button><div class="body"><div></div></div>`;
   d.querySelector("b").textContent=o.title;d.querySelector(".sub").textContent=o.sub;d.querySelector(".body>div").append(o.body);
   d.querySelector(".hd").onclick=e=>{if(o.clear&&e.target.classList.contains("clr")){o.clear();return}
-    openK=openK===o.k?null:o.k;(o.re||render)();if(openK&&!o.re)d.scrollIntoView({block:"nearest",behavior:"smooth"})};
+    openK=openK===o.k?null:o.k;if(openK&&!o.re)window.__JG_FISHDEx_LOAD_CATEGORY__?.(ch,o.k)?.catch?.(()=>{});(o.re||render)();if(openK&&!o.re)d.scrollIntoView({block:"nearest",behavior:"smooth"})};
   return d;
 }
 function render(){
   document.querySelectorAll("#chars button").forEach(b=>b.classList.toggle("on",b.dataset.c===ch));
   const box=$("#drws");box.innerHTML="";
+  const limits=window.__JG_FISHDEx_VISIBLE_LIMITS__||(window.__JG_FISHDEx_VISIBLE_LIMITS__={});
   cats().forEach(c=>{
-    const cur=sel[ch][c.k]?find(c,sel[ch][c.k]):null,g=document.createElement("div");g.className="grid";
-    const rows=displayList(c),stateKey=ch+"|"+c.k,limits=window.__JG_FISHDEx_VISIBLE_LIMITS__||(window.__JG_FISHDEx_VISIBLE_LIMITS__={});
-    const limit=Math.max(48,Number(limits[stateKey]||48));
-    rows.slice(0,limit).forEach(it=>{
-      const b=document.createElement("button"),locked=ch==="alok"&&!!it.fishdex&&!it.v?.[ver];
-      b.type="button";b.className="it fx"+(cur&&cur.id===it.id?" on":"")+(it.fishdex?" jg-fishdex-item":"")+(locked?" jg-fishdex-locked":"");
-      b.setAttribute("aria-label",c.l+": "+(it.n||it.id));b.title=(it.n||it.id)+(locked?" — item katalog, patch ekspor belum tersedia":"");
-      b.style.backgroundImage=`url('${D.imgs[it.i]}')`;
-      if(it.fishdex){const label=document.createElement("span");label.className="jg-fishdex-item-name";label.textContent=it.n||it.id;b.append(label);}
-      if(locked)b.disabled=true;
-      b.onclick=()=>{if(locked)return;sel[ch][c.k]=it.id;openK=null;save();render();};
-      g.append(b);
-    });
-    if(rows.length>limit){
-      const more=document.createElement("button");more.type="button";more.className="jg-fishdex-more";
-      more.textContent="TAMPILKAN LEBIH BANYAK · "+(rows.length-limit)+" TERSISA";
-      more.onclick=()=>{limits[stateKey]=limit+48;render();};g.append(more);
+    const cur=sel[ch]?.[c.k]?find(c,sel[ch][c.k]):null;
+    const g=document.createElement("div");g.className="grid";
+    const isOpen=openK===c.k;
+    const loaded=!!c.__fishdexLoaded||!Number(c.__fishdexCount||0);
+    let rows=[];
+    if(isOpen){
+      rows=displayList(c);
+      if(!loaded){
+        const wait=document.createElement("div");wait.className="jg-fishdex-loading";wait.textContent="MEMUAT "+(c.l||c.k).toUpperCase()+"…";g.append(wait);
+      }else{
+        const stateKey=ch+"|"+c.k,limit=Math.max(24,Number(limits[stateKey]||24));
+        rows.slice(0,limit).forEach(it=>{
+          const b=document.createElement("button"),locked=ch==="alok"&&!!it.fishdex&&!it.v?.[ver];
+          b.type="button";b.className="it fx"+(cur&&cur.id===it.id?" on":"")+(it.fishdex?" jg-fishdex-item":"")+(locked?" jg-fishdex-locked":"");
+          b.setAttribute("aria-label",c.l+": "+(it.n||it.id));
+          b.title=(it.n||it.id)+(locked?" — item katalog, patch ekspor belum tersedia":"");
+          const src=D.imgs[it.i];
+          if(src){const img=document.createElement("img");img.className="jg-item-img";img.alt="";img.loading="lazy";img.decoding="async";img.src=src;b.append(img);}
+          if(it.fishdex){const label=document.createElement("span");label.className="jg-fishdex-item-name";label.textContent=it.n||it.id;b.append(label);}
+          if(locked)b.disabled=true;
+          b.onclick=()=>{if(locked)return;sel[ch][c.k]=it.id;openK=null;save();render();};
+          g.append(b);
+        });
+        if(rows.length>limit){
+          const more=document.createElement("button");more.type="button";more.className="jg-fishdex-more";
+          more.textContent="TAMPILKAN 24 LAGI · "+(rows.length-limit)+" TERSISA";
+          more.onclick=()=>{limits[stateKey]=limit+24;render();};g.append(more);
+        }
+        if(!rows.length){const empty=document.createElement("div");empty.className="jg-fishdex-loading";empty.textContent="TIDAK ADA ITEM PADA KATEGORI INI.";g.append(empty);}
+      }
     }
-    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":rows.length+" ITEM",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
-      clear:cur?()=>{delete sel[ch][c.k];save();render()}:null,body:g}));
+    const itemCount=Number(c.__fishdexCount||0)+c.items.filter(x=>!x.fishdex).length;
+    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":itemCount+" ITEM",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
+      clear:cur?()=>{delete sel[ch][c.k];save();render();}:null,body:g}));
   });
-  const n=Object.keys(sel[ch]||{}).length;$("#cnt").textContent=$("#cnt2").textContent=n+" / "+cats().length+" DIPILIH";
+  const n=Object.keys(sel[ch]||{}).length;
+  $("#cnt").textContent=$("#cnt2").textContent=n+" / "+cats().length+" DIPILIH";
   if(window.__jgPreviewSync)window.__jgPreviewSync();
 }
 
@@ -8008,6 +8032,6 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
   window.__jgGlooEditorURL=()=>new URL("./gloo-wall.html",window.location.href).href;
 })();
 </script>
-<script src="./assets/fishdex/engine-supported-catalog.js" defer></script>
+<script src="./assets/fishdex/engine-supported-catalog.js?v=4" defer></script>
 </body>
 </html>
