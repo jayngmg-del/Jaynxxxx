@@ -1,13 +1,15 @@
-/* JAYN GMG FishDex V4: manifest-first, category-on-demand, cached lookup. */
+/* JAYN GMG FishDex V5: manifest-first, category-on-demand, cached lookup. */
 (async function(){
   'use strict';
   const status=document.getElementById('jgCatalogStatus');
   const say=t=>{if(status)status.textContent=t;};
+  document.querySelectorAll('[data-open-config="dimitri"],[data-open-config="kapella"]').forEach(button=>{button.disabled=false;});
   const root=new URL('./assets/fishdex/',document.baseURI);
-  const manifestURL=new URL('catalog-manifest.json?v=4',root);
+  const manifestURL=new URL('catalog-manifest.json?v=5',root);
   const labels={hair:'RAMBUT',top:'BAJU',bottom:'CELANA',shoes:'SEPATU',mask:'MASKER',face:'MAKEUP',action:'AKSI',standing:'POSE',tattoo:'TATO'};
   const fieldOrder=['top','bottom','mask','face','action','shoes','hair','standing','tattoo'];
   const characters=['alok','dimitri','kapella'];
+  if(!Array.isArray(D.imgs))D.imgs=[];
   const imageIndex=new Map();
   for(let i=0;i<(D.imgs||[]).length;i++){const value=D.imgs[i];if(typeof value==='string'&&value&&!imageIndex.has(value))imageIndex.set(value,i);}
   const groupMaps=new WeakMap();
@@ -26,7 +28,7 @@
   }
   function imageId(value,field){
     let url=safeIcon(value);
-    if(!url)url=fallbackIcon(field);
+    if(!url)return -1;
     let index=imageIndex.get(url);
     if(index!==undefined)return index;
     index=D.imgs.length;D.imgs.push(url);imageIndex.set(url,index);return index;
@@ -146,7 +148,7 @@
     if(pending.has(key))return pending.get(key);
     const task=(async()=>{
       say('MEMUAT '+meta.label+' '+character.toUpperCase()+' ('+meta.count.toLocaleString('id-ID')+' ITEM)…');
-      const url=new URL(meta.file+'?v=4',root);
+      const url=new URL(meta.file+'?v=5',root);
       const response=await fetch(url,{cache:'force-cache'});
       if(!response.ok)throw new Error('HTTP '+response.status+' saat memuat '+meta.file);
       const payload=await response.json();
