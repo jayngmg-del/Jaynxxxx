@@ -1,0 +1,48 @@
+--- a/index.html
++++ b/index.html
+@@ -2039,11 +2039,33 @@
+ function render(){
+   document.querySelectorAll("#chars button").forEach(b=>b.classList.toggle("on",b.dataset.c===ch));
+   const box=$("#drws");box.innerHTML="";
++  const pageSize=48;
+   cats().forEach(c=>{
+-    const cur=sel[ch][c.k]?find(c,sel[ch][c.k]):null,g=document.createElement("div");g.className="grid";
+-    list(c).forEach(it=>{const b=document.createElement("button");b.className="it fx"+(cur&&cur.id===it.id?" on":"");b.setAttribute("aria-label",c.l);b.style.backgroundImage=`url('${D.imgs[it.i]}')`;
+-      b.onclick=()=>{sel[ch][c.k]=it.id;openK=null;save();render()};g.append(b)});
+-    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":list(c).length+" PILIHAN",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
++    const items=list(c),cur=sel[ch][c.k]?find(c,sel[ch][c.k]):null,g=document.createElement("div");g.className="grid";
++    let offset=0;
++    const more=document.createElement("button");more.type="button";more.className="jg-fdx-more";more.style.cssText="grid-column:1/-1;width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--van);font-size:10px;font-weight:800";
++    const appendBatch=()=>{
++      more.remove();
++      const batch=items.slice(offset,offset+pageSize);
++      for(const it of batch){
++        const b=document.createElement("button"),locked=it.engineReady===false;
++        b.type="button";b.className="it fx"+(cur&&cur.id===it.id?" on":"")+(locked?" jg-fdx-locked":"");
++        b.setAttribute("aria-label",locked?(c.l+": "+it.n+" — data katalog, payload belum tersedia"):c.l);
++        b.style.backgroundImage=`url('${D.imgs[it.i]}')`;
++        if(locked){
++          b.style.opacity=".42";b.style.filter="grayscale(.55)";b.title="DATA FISHDEx — PAYLOAD PATCH MESIN BELUM TERSEDIA";
++          b.onclick=()=>toast("ITEM ADA DI KATALOG FISHDEx, TETAPI PAYLOAD PATCH BELUM ADA. ITEM TIDAK DAPAT DIEKSPOR.");
++        }else{
++          b.onclick=()=>{sel[ch][c.k]=it.id;openK=null;save();render()};
++        }
++        g.append(b);
++      }
++      offset+=batch.length;
++      if(offset<items.length){more.textContent="TAMPILKAN LEBIH BANYAK ("+offset+" / "+items.length+")";g.append(more)}
++    };
++    more.onclick=appendBatch;
++    if(openK===c.k)appendBatch();
++    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":items.length+" PILIHAN",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
+       clear:cur?()=>{delete sel[ch][c.k];save();render()}:null,body:g}));
+   });
+   const n=Object.keys(sel[ch]).length;$("#cnt").textContent=$("#cnt2").textContent=n+" / "+cats().length+" DIPILIH";
+@@ -2601,6 +2623,7 @@
+ addEventListener("pointerdown",e=>{const b=e.target.closest(".fx");if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rp";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";b.append(s);setTimeout(()=>s.remove(),520)});
+ try{localStorage.removeItem("jg3_pending");localStorage.removeItem("jg3_li_v2")}catch(e){}
+ theme(ld("jg3_t")||"ungu");prune();render();show("hub");</script>
++<script src="./assets/fishdex/fishdex-catalog-bridge.js" defer></script>
+ <script>/* startup popup controller replaced by unified three-image sequence */</script>
+ <script id="jg-alok-model-data" type="text/plain"></script>
+ <script id="jg-alok-runtime-zip" type="text/plain"></script>
