@@ -717,12 +717,6 @@ html,body{max-width:100%;overflow-x:hidden}
   #jgCategoryHub #nav .nv svg{width:28px!important;height:28px!important}
 }
 
-
-/* ===== Katalog FishDex: item terkunci dan pemuatan bertahap ===== */
-.it.is-locked{opacity:.58;filter:saturate(.55);position:relative;cursor:not-allowed}
-.it.is-locked::after{content:"LOCK";position:absolute;left:4px;right:4px;bottom:4px;padding:3px 2px;border:1px solid rgba(255,255,255,.26);border-radius:6px;background:rgba(10,8,14,.86);color:#f4ecd8;font-size:8px;font-weight:900;letter-spacing:1px;text-align:center;text-shadow:0 0 7px #000}
-.jg-catalog-more{grid-column:1/-1;min-height:38px;padding:9px 12px;border:1px solid var(--glow);border-radius:11px;background:linear-gradient(150deg,var(--glow),rgba(0,0,0,.24));color:var(--van);font-size:9px;font-weight:900;letter-spacing:.8px;box-shadow:0 0 12px -5px var(--glow)}
-.jg-catalog-more:active{transform:scale(.98);box-shadow:0 0 16px var(--glow)}
 </style>
 
 <style id="jg-feature-category-styles">
@@ -1341,7 +1335,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <p class="jg-as-hint">PILIH LAGU.</p>
 <p aria-live="polite" class="jg-ts-status" id="jgAudioStatus">SUARA BAWAAN AKTIF.</p>
 </section>
-</section><section class="card" hidden="" id="itemCard"><h2>PILIH ITEM <small id="cnt"></small></h2><div id="drws"></div></section></section></main>
+</section><section class="card" hidden="" id="itemCard"><h2>PILIH ITEM <small id="cnt"></small></h2><p id="jgCatalogStatus" role="status" aria-live="polite" style="margin:0 2px 8px;color:var(--muted);font-size:9px;line-height:1.45">MEMERIKSA KATALOG KARAKTER…</p><div id="drws"></div></section></section></main>
 <div id="webs"></div>
 <div class="bar" hidden="" id="bar"><span id="cnt2"></span><button class="btn fx" id="dlBtn">PROSES CONFIG</button></div>
 
@@ -2024,9 +2018,7 @@ function theme(t){document.documentElement.dataset.theme=t;sv("jg3_t",t);documen
 const cats=()=>D[ch].filter(c=>c.items.some(x=>x.v[ver]));
 const list=c=>c.items.filter(x=>x.v[ver]);
 const find=(c,id)=>c.items.find(x=>x.id===id);
-const jgCatalogVersionKey=()=>ver===1?"android-max":"android-normal";
-const jgNewItemLocked=item=>!!(item&&item.catalogAdded&&item.engineReadyByVersion&&!item.engineReadyByVersion[jgCatalogVersionKey()]);
-function prune(){for(const c of D[ch]){const s=sel[ch][c.k];if(s){const item=list(c).find(x=>x.id===s);if(!item||jgNewItemLocked(item))delete sel[ch][c.k]}}}
+function prune(){for(const c of D[ch]){const s=sel[ch][c.k];if(s&&!list(c).find(x=>x.id===s))delete sel[ch][c.k]}}
 
 function drawer(o){
   const d=document.createElement("div");d.className="drw"+(o.sel?" sel":"")+(openK===o.k?" open":"");
@@ -2036,35 +2028,14 @@ function drawer(o){
     openK=openK===o.k?null:o.k;(o.re||render)();if(openK&&!o.re)d.scrollIntoView({block:"nearest",behavior:"smooth"})};
   return d;
 }
-const JG_CATALOG_BATCH_SIZE=48;
-const JG_CATALOG_VISIBLE=new Map();
 function render(){
   document.querySelectorAll("#chars button").forEach(b=>b.classList.toggle("on",b.dataset.c===ch));
   const box=$("#drws");box.innerHTML="";
   cats().forEach(c=>{
-    const all=list(c),cur=sel[ch][c.k]?find(c,sel[ch][c.k]):null,g=document.createElement("div");g.className="grid";
-    const selectedIndex=cur?all.findIndex(x=>x.id===cur.id):-1;
-    const limit=Math.min(all.length,Math.max(JG_CATALOG_BATCH_SIZE,JG_CATALOG_VISIBLE.get(ch+":"+c.k)||JG_CATALOG_BATCH_SIZE,selectedIndex+1));
-    all.slice(0,limit).forEach(it=>{
-      const locked=jgNewItemLocked(it),b=document.createElement("button");
-      b.type="button";
-      b.className="it fx"+(cur&&cur.id===it.id?" on":"")+(locked?" is-locked":"");
-      b.disabled=locked;
-      b.setAttribute("aria-label",c.l+" — "+(it.n||it.id)+(locked?" — BELUM DIDUKUNG MESIN EKSPOR":""));
-      b.title=locked?"Item katalog tersedia, tetapi payload ekspor belum tersedia untuk versi ini.":(it.n||it.id);
-      b.style.backgroundImage=`url('${D.imgs[it.i]}')`;
-      b.onclick=()=>{if(locked)return;sel[ch][c.k]=it.id;openK=null;save();render()};
-      g.append(b);
-    });
-    if(limit<all.length){
-      const more=document.createElement("button");
-      more.type="button";more.className="jg-catalog-more fx";
-      const remaining=all.length-limit;
-      more.textContent="TAMPILKAN "+Math.min(JG_CATALOG_BATCH_SIZE,remaining)+" ITEM LAGI ("+remaining+" TERSISA)";
-      more.onclick=()=>{JG_CATALOG_VISIBLE.set(ch+":"+c.k,Math.min(all.length,limit+JG_CATALOG_BATCH_SIZE));render()};
-      g.append(more);
-    }
-    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":all.length+" PILIHAN",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
+    const cur=sel[ch][c.k]?find(c,sel[ch][c.k]):null,g=document.createElement("div");g.className="grid";
+    list(c).forEach(it=>{const b=document.createElement("button");b.className="it fx"+(cur&&cur.id===it.id?" on":"");b.setAttribute("aria-label",c.l);b.style.backgroundImage=`url('${D.imgs[it.i]}')`;
+      b.onclick=()=>{sel[ch][c.k]=it.id;openK=null;save();render()};g.append(b)});
+    box.append(drawer({k:c.k,title:c.l,sub:cur?"DIPILIH":list(c).length+" PILIHAN",th:cur?bg(cur.i):"",txt:cur?"":"+",sel:!!cur,
       clear:cur?()=>{delete sel[ch][c.k];save();render()}:null,body:g}));
   });
   const n=Object.keys(sel[ch]).length;$("#cnt").textContent=$("#cnt2").textContent=n+" / "+cats().length+" DIPILIH";
@@ -2556,6 +2527,16 @@ function show(id){
         if(id==="gloo"){
           w.classList.add("jg-gloo-web");
           frame.src=window.__jgGlooEditorURL();
+          frame.addEventListener("load",()=>{
+            try{
+              const doc=frame.contentDocument;
+              if(!doc || !doc.documentElement){
+                const note=document.createElement("div");note.className="jg-gloo-load-error";
+                note.textContent="HALAMAN GLOO WALL TIDAK DAPAT DIBACA. PASTIKAN FILE gloo-wall.html ADA DI ROOT REPOSITORI.";
+                w.append(note);
+              }
+            }catch(error){ console.warn("Pemeriksaan halaman Gloo Wall:",error); }
+          },{once:true});
           const intro=document.createElement("div");intro.className="jg-gloo-welcome";intro.setAttribute("role","dialog");intro.setAttribute("aria-modal","true");intro.setAttribute("aria-label","Gloo Wall editor introduction");
           const heroSrc=document.getElementById("jgGlooHeroAsset").src;
           const halo=document.createElement("div");halo.className="jg-gloo-halo";halo.setAttribute("aria-hidden","true");
@@ -2617,157 +2598,7 @@ $("#menuBtn").onclick=()=>side(true);$("#scrim").onclick=()=>side(false);$("#jgD
 addEventListener("keydown",e=>{if(e.key==="Escape"){side(false);modal("#m1",false)}});
 addEventListener("pointerdown",e=>{const b=e.target.closest(".fx");if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rp";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";b.append(s);setTimeout(()=>s.remove(),520)});
 try{localStorage.removeItem("jg3_pending");localStorage.removeItem("jg3_li_v2")}catch(e){}
-theme(ld("jg3_t")||"ungu");prune();render();show("hub");
-
-/* ===== FishDex catalog bridge: loads the existing JSON from the repository ===== */
-(async()=>{
-  const catalogPath="./assets/fishdex/alok-catalog-additions.json";
-  const catalogUrl=new URL(catalogPath,document.baseURI);
-  const labels={top:"BAJU",bottom:"CELANA",shoes:"SEPATU",mask:"MASKER",hair:"RAMBUT",face:"MAKEUP",action:"AKSI"};
-  const aliases={
-    top:["top","upper","upperbody","shirt","jacket","coat","male_top"],
-    bottom:["bottom","pants","trouser","lower","male_bottom"],
-    shoes:["shoes","shoe","footwear","male_shoes"],
-    mask:["mask","head","headwear","facewear"],
-    hair:["hair","hairstyle"],
-    face:["face","makeup","paint","facepaint"],
-    action:["action","actions","emote","emotes"]
-  };
-  const clean=value=>String(value??"").trim();
-  function fieldFrom(value){
-    const s=clean(value).toLowerCase().replace(/[^a-z0-9]+/g,"_");
-    for(const [field,words] of Object.entries(aliases)){
-      if(words.some(word=>s===word||s.includes(word)))return field;
-    }
-    return "";
-  }
-  function imageOf(row){
-    let value=row.iconUrl??row.icon_url??row.icon??row.imageUrl??row.image_url??row.image??row.thumbnailUrl??row.thumbnail??row.thumb??row.previewImage??row.preview;
-    if(value&&typeof value==="object")value=value.url??value.src??value.original??value.thumbnail;
-    return typeof value==="string"?value.trim():"";
-  }
-  function idCandidates(row){
-    return [row.engineId,row.itemId,row.gameId,row.id,row.assetId,row.code,row.name]
-      .map(clean).filter(Boolean);
-  }
-  function flattenCatalog(source){
-    const result=[];
-    const metadataKeys=new Set(["meta","metadata","stats","summary","counts","manifest","images","sources","character","characterId","generatedAt","version"]);
-    function walk(node,hint="",depth=0){
-      if(depth>7||node==null)return;
-      if(Array.isArray(node)){
-        for(const entry of node){
-          if(!entry||typeof entry!=="object")continue;
-          if(!Array.isArray(entry)&&!Array.isArray(entry.items)&&!Array.isArray(entry.entries)&&idCandidates(entry).length){
-            result.push({row:entry,hint});
-          }else if(entry&&typeof entry==="object"){
-            const groupHint=entry.k??entry.key??entry.field??entry.slot??entry.category??hint;
-            const child=entry.items??entry.entries??entry.list??entry.records;
-            if(Array.isArray(child))walk(child,groupHint,depth+1);
-            else walk(entry,groupHint,depth+1);
-          }
-        }
-        return;
-      }
-      if(typeof node!=="object")return;
-      const child=node.items??node.entries??node.records??node.list;
-      if(Array.isArray(child)){
-        const groupHint=node.k??node.key??node.field??node.slot??node.category??hint;
-        walk(child,groupHint,depth+1);
-        return;
-      }
-      for(const [key,value] of Object.entries(node)){
-        if(metadataKeys.has(key))continue;
-        walk(value,key,depth+1);
-      }
-    }
-    const root=source?.data?.alok??source?.catalog?.alok??source?.alok??source?.data??source?.catalog??source?.additions??source;
-    walk(root,"",0);
-    return result;
-  }
-  function versionVisible(row,index){
-    const versions=row.availableVersions??row.versions??row.v;
-    if(versions==null)return true;
-    if(Array.isArray(versions)&&versions.length===2&&versions.every(v=>typeof v==="boolean"))return versions[index]!==false;
-    const keys=index===0?["android-normal","normal","ff-ori","ori","android_ffth"]:["android-max","max","ff-max","ffm","android_ffm"];
-    if(Array.isArray(versions))return versions.some(v=>keys.includes(clean(v).toLowerCase()));
-    if(typeof versions==="object")return keys.some(k=>versions[k]===true);
-    return true;
-  }
-  function engineReady(engine,field,itemId,version){
-    const choices=engine?.itemCatalog?.[field];
-    if(!Array.isArray(choices))return false;
-    const item=choices.find(entry=>String(entry?.id)===itemId);
-    if(!item)return false;
-    if(item.default===true)return true;
-    const inventory=engine?.versionInventory?.[version]?.[field]||[];
-    if(!inventory.includes(itemId))return false;
-    const patch=item.motionPatchByVersion?.[version]||item.patchByVersion?.[version];
-    return !!(patch&&engine?.mixEngine?.patches?.[patch]);
-  }
-  function normalizeImageUrl(value){
-    if(!value)return D.ci?.alok||D.imgs?.[0]||"";
-    if(/^(?:data:|blob:|https?:)/i.test(value))return value;
-    return new URL(value,catalogUrl).href;
-  }
-  try{
-    const [response,engine]=await Promise.all([
-      fetch(catalogUrl.href,{cache:"no-store"}),
-      window.alokBoot
-    ]);
-    if(!response.ok)throw new Error("HTTP "+response.status+" saat membaca katalog FishDex.");
-    const source=await response.json();
-    if(!engine?.itemCatalog||!engine?.versionInventory||!engine?.mixEngine)throw new Error("Mesin Alok belum menyediakan katalog dan data patch.");
-    const records=flattenCatalog(source);
-    if(!records.length)throw new Error("Format assets/fishdex/alok-catalog-additions.json tidak dikenali atau tidak berisi item Alok.");
-    const engineMaps={};
-    for(const field of Object.keys(labels)){
-      engineMaps[field]=new Map((engine.itemCatalog[field]||[]).map(item=>[String(item.id),item]));
-    }
-    const known=new Set(D.alok.flatMap(group=>group.items.map(item=>String(item.id))));
-    let added=0,matched=0,locked=0;
-    for(const {row,hint} of records){
-      const field=fieldFrom(row.field??row.slot??row.category??row.k??row.group??hint);
-      if(!field)continue;
-      const candidates=idCandidates(row);
-      if(!candidates.length)continue;
-      const engineId=candidates.find(id=>engineMaps[field].has(id));
-      const id=engineId||candidates[0];
-      if(known.has(id))continue;
-      const name=clean(row.name??row.itemName??row.displayName??row.label??row.title??row.n)||id;
-      const icon=normalizeImageUrl(imageOf(row));
-      const imageIndex=D.imgs.length;
-      D.imgs.push(icon);
-      const ready={
-        "android-normal":engineReady(engine,field,id,"android-normal")&&(row.engineReadyByVersion?.["android-normal"]!==false),
-        "android-max":engineReady(engine,field,id,"android-max")&&(row.engineReadyByVersion?.["android-max"]!==false)
-      };
-      if(ready["android-normal"]||ready["android-max"])matched++;
-      else locked++;
-      const versionVisibleNormal=versionVisible(row,0);
-      const versionVisibleMax=versionVisible(row,1);
-      let group=D.alok.find(entry=>entry.k===field);
-      if(!group){
-        group={k:field,l:labels[field],items:[]};
-        D.alok.push(group);
-      }
-      group.items.push({
-        id,n:name,i:imageIndex,
-        v:[versionVisibleNormal,versionVisibleMax],
-        catalogAdded:true,
-        engineReadyByVersion:ready
-      });
-      known.add(id);added++;
-    }
-    prune();render();previewRender();
-    console.info("[JAYN GMG] FishDex catalog loaded:",{added,exportReady:matched,locked,records:records.length});
-    if(added===0)console.info("[JAYN GMG] Catalog file found, but no new Alok items were added (all IDs already exist or slots were unrecognized).");
-  }catch(error){
-    console.warn("[JAYN GMG] FishDex catalog was not loaded:",error);
-  }
-})();
-
-</script>
+theme(ld("jg3_t")||"ungu");prune();render();show("hub");</script>
 <script>/* startup popup controller replaced by unified three-image sequence */</script>
 <script id="jg-alok-model-data" type="text/plain"></script>
 <script id="jg-alok-runtime-zip" type="text/plain"></script>
@@ -8140,12 +7971,13 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
 })();
 </script>
 
-<img id="jgGlooHeroAsset" alt="" hidden src="./assets/gloo/gloo-hero.webp">
+<img id="jgGlooHeroAsset" alt="" hidden src="data:image/webp;base64,./assets/gloo/gloo-hero.webp">
+<!-- Editor Gloo Wall dipisahkan ke gloo-wall.html -->
 <script id="jgGlooEmbedController">
 (()=>{
-  const editorPath="./pages/gloo-wall.html";
-  window.__jgGlooEditorURL=()=>new URL(editorPath,document.baseURI).href;
+  window.__jgGlooEditorURL=()=>new URL("./gloo-wall.html",window.location.href).href;
 })();
 </script>
+<script src="./assets/fishdex/engine-supported-catalog.js"></script>
 </body>
 </html>
