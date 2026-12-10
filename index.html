@@ -733,6 +733,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .it{position:relative;display:grid;place-items:center;overflow:hidden}
 .it>.jg-item-img{display:block;width:100%;height:100%;padding:4px;object-fit:contain;pointer-events:none}
 .it.jg-fishdex-item{background-image:none!important}
+.it.jg-fishdex-no-image{background:radial-gradient(circle at 50% 35%,rgba(119,103,175,.42),rgba(8,10,18,.92) 72%)!important;border-color:rgba(180,160,255,.3)}
+.it.jg-fishdex-no-image::before{content:attr(data-jg-initials);position:absolute;inset:3px 3px 25%;display:grid;place-items:center;color:rgba(238,232,255,.88);font-size:clamp(19px,6vw,30px);font-weight:1000;letter-spacing:1px;text-shadow:0 0 12px rgba(165,145,255,.5);pointer-events:none}
 .jg-fishdex-loading{grid-column:1/-1;min-height:72px;display:grid;place-items:center;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:9px;letter-spacing:.5px;text-align:center}
 .jg-fishdex-more{grid-column:1/-1;width:100%;min-height:36px;margin-top:5px;border:1px solid var(--glow);border-radius:10px;background:linear-gradient(145deg,var(--glow),var(--panel2));color:var(--van);font-size:9px;font-weight:900;letter-spacing:.5px}
 
@@ -982,8 +984,8 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="jg-config-choice-grid">
 <button aria-expanded="false" class="jg-config-launch fx" data-open-config="alok" type="button"><img alt="" class="ci" data-img="alok"/><span>ALOK</span></button>
 <button aria-expanded="false" class="jg-config-launch fx" data-open-config="ignis" type="button"><img alt="" class="ci" data-img="ignis"/><span>IGNIS</span><i class="vfx">VFX</i></button>
-<button aria-expanded="false" class="jg-config-launch fx" data-open-config="dimitri" disabled type="button"><span class="jg-char-mark">D</span><span>DIMITRI<small>5.900 ITEM</small></span></button>
-<button aria-expanded="false" class="jg-config-launch fx" data-open-config="kapella" disabled type="button"><span class="jg-char-mark">K</span><span>KAPELLA<small>4.095 ITEM</small></span></button>
+<button aria-expanded="false" class="jg-config-launch fx" data-open-config="dimitri" type="button"><span class="jg-char-mark">D</span><span>DIMITRI<small>5.900 ITEM</small></span></button>
+<button aria-expanded="false" class="jg-config-launch fx" data-open-config="kapella" type="button"><span class="jg-char-mark">K</span><span>KAPELLA<small>4.095 ITEM</small></span></button>
 </div>
 </section><section aria-hidden="true" class="card jg-internal-char-state" hidden=""><div class="seg" id="chars"> <button data-c="alok"><img alt="" class="ci" data-img="alok"/><span>ALOK</span></button> <button data-c="ignis"><img alt="" class="ci" data-img="ignis"/><span>IGNIS</span><i class="vfx">VFX</i></button> <button data-c="dimitri">DIMITRI</button> <button data-c="kapella">KAPELLA</button></div></section></section><section class="jg-page jg-local-page jg-ready-page" hidden="" id="jgReadyPage"><div class="jg-page-head"><button aria-label="Kembali ke kategori" class="jg-page-back fx" id="jgReadyBack" type="button">‹ KATEGORI</button><h1>CONFIG SIAP PAKAI</h1></div><section aria-label="Galeri download item" class="card jg-featured-downloads" id="jgFeaturedGallery">
 <button aria-label="Tutup galeri item" class="jg-featured-close fx" id="jgFeaturedClose" type="button">×</button>
@@ -2072,8 +2074,20 @@ function render(){
           b.setAttribute("aria-label",c.l+": "+(it.n||it.id));
           b.title=(it.n||it.id)+(locked?" — item katalog, patch ekspor belum tersedia":"");
           const src=D.imgs[it.i];
-          if(src){const img=document.createElement("img");img.className="jg-item-img";img.alt="";img.loading="lazy";img.decoding="async";img.src=src;b.append(img);}
-          if(it.fishdex){const label=document.createElement("span");label.className="jg-fishdex-item-name";label.textContent=it.n||it.id;b.append(label);}
+          if(it.fishdex){
+            const initials=String(it.n||it.id||'JG').trim().slice(0,2).toUpperCase();
+            b.dataset.jgInitials=initials;
+            if(src){
+              const img=document.createElement("img");img.className="jg-item-img";img.alt="";img.loading="lazy";img.decoding="async";
+              img.onerror=()=>{img.remove();b.classList.add("jg-fishdex-no-image");};
+              img.src=src;b.append(img);
+            }else{
+              b.classList.add("jg-fishdex-no-image");
+            }
+            const label=document.createElement("span");label.className="jg-fishdex-item-name";label.textContent=it.n||it.id;b.append(label);
+          }else if(src){
+            const img=document.createElement("img");img.className="jg-item-img";img.alt="";img.loading="lazy";img.decoding="async";img.src=src;b.append(img);
+          }
           if(locked)b.disabled=true;
           b.onclick=()=>{if(locked)return;sel[ch][c.k]=it.id;openK=null;save();render();};
           g.append(b);
@@ -7272,7 +7286,12 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
     closePreview();
     const internal=hiddenChars.querySelector('[data-c="'+kind+'"]');
     if(!internal)return;
-    internal.click();
+    if(kind==='dimitri'||kind==='kapella'){
+      // FishDex-only characters are catalogue browsing modes; select directly.
+      ch=kind;openK=null;prune();save();render();
+    }else{
+      internal.click();
+    }
     itemPanel.hidden=false;
     activeConfig=kind;updateButtons();
     if(configTitle)configTitle.textContent=kind.toUpperCase();
@@ -7459,7 +7478,12 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
 
   configButtons.forEach(button=>button.addEventListener('click',event=>{
     event.preventDefault();
-    beginSafelinkGate(button.dataset.openConfig);
+    const kind=button.dataset.openConfig;
+    if(kind==='dimitri'||kind==='kapella'){
+      chooseConfig(kind);
+      return;
+    }
+    beginSafelinkGate(kind);
   }));
   window.addEventListener('pageshow',resumeAfterSafelink);
   document.getElementById('jgLocalBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
@@ -8032,6 +8056,6 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
   window.__jgGlooEditorURL=()=>new URL("./gloo-wall.html",window.location.href).href;
 })();
 </script>
-<script src="./assets/fishdex/engine-supported-catalog.js?v=4" defer></script>
+<script src="./assets/fishdex/engine-supported-catalog.js?v=5" defer></script>
 </body>
 </html>
