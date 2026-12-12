@@ -991,6 +991,19 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){#jgFfOriMaxPromo,#jgFfOriMaxPromo::after{animation:none!important}}
 </style>
 
+
+<style id="jg-repair-category-mark-style">
+/* Status penanganan untuk kategori Backsound Lobi dan Config M1887. */
+#jgCategoryHub #nav .nv.jg-under-repair{position:relative!important;}
+#jgCategoryHub #nav .nv .jg-repair-mark{
+  position:absolute;top:-4px;right:-3px;z-index:8;
+  display:grid;place-items:center;width:19px;height:19px;
+  color:#ff334f;font:1000 25px/18px Arial,Helvetica,sans-serif;
+  text-shadow:0 0 4px rgba(255,30,65,.95),0 0 11px rgba(255,30,65,.58);
+  pointer-events:none;user-select:none;
+}
+.toast[role="status"]{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10050;}
+</style>
 </head>
 <body class="jg-home-view" data-jg-view="hub">
 <style id="jgVoteLayerStyle">#jgVoteLayer{position:fixed;inset:0;z-index:2147483000;background:#060507;overflow:hidden;transition:opacity .42s cubic-bezier(.4,0,.2,1);overscroll-behavior:contain}
@@ -2750,8 +2763,19 @@ const NAV=[
   ["w2","BACKSOUND LOBI","snd","https://x.jaynzz.workers.dev/"],
   ["w3","CONFIG M1887","gun","https://xx.jayn-js.workers.dev/"],
   ["w4","GANTI TEKS FF","txt","https://txt.jayn.my.id"],
-  ["w5","CONFIG YOUTUBE","yt","https://jayn-archcf.txtrel8.workers.dev/"]
+  ["w5","CONFIG YOUTUBE","yt","https://jayn-cfv5.netlify.app/"]
 ];
+let jgRepairNoticeTimer=0;
+function showRepairNotice(){
+  const notice=$("#toast");
+  if(!notice)return;
+  notice.textContent="AI REPAIR SEDANG MENELUSURI MASALAH FITUR INI";
+  notice.setAttribute("role","status");
+  notice.setAttribute("aria-live","polite");
+  notice.classList.add("on");
+  window.clearTimeout(jgRepairNoticeTimer);
+  jgRepairNoticeTimer=window.setTimeout(()=>notice.classList.remove("on"),3200);
+}
 const categoryGrid=$("#nav");
 NAV.forEach(([id,label,icon])=>{
   const button=document.createElement("button");
@@ -2777,7 +2801,18 @@ NAV.forEach(([id,label,icon])=>{
       button.append(news);
     }
   }
-  button.addEventListener("click",()=>show(id));
+  if(id==="w2"||id==="w3"){
+    button.classList.add("jg-under-repair");
+    const repairMark=document.createElement("b");
+    repairMark.className="jg-repair-mark";
+    repairMark.textContent="×";
+    repairMark.setAttribute("aria-hidden","true");
+    repairMark.title="Dalam perbaikan";
+    button.append(repairMark);
+    button.addEventListener("click",showRepairNotice);
+  }else{
+    button.addEventListener("click",()=>show(id));
+  }
   categoryGrid.append(button);
 });
 function setLocalPanel(id){
