@@ -728,8 +728,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .jg3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
 .jg3d-model-card{position:relative;min-width:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr;gap:7px;padding:7px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(255,255,255,.075),transparent 58%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px -17px var(--glow);text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
 .jg3d-model-card:active{transform:scale(.97)}.jg3d-model-card:hover{border-color:var(--acc);box-shadow:0 0 18px -8px var(--glow)}
-.jg3d-thumb{position:relative;display:grid;place-items:center;aspect-ratio:1.08/1;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:radial-gradient(circle at 50% 32%,rgba(205,184,245,.26),transparent 62%),linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.24))}
-.jg3d-thumb svg{width:42px;height:42px;stroke:var(--acc);fill:none;stroke-width:1.35;filter:drop-shadow(0 0 9px var(--glow))}
+.jg3d-thumb{position:relative;display:block;aspect-ratio:1.08/1;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:radial-gradient(circle at 50% 28%,rgba(235,229,248,.96),rgba(188,179,207,.78) 58%,rgba(91,80,111,.48) 100%);isolation:isolate}
+.jg3d-thumb-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center;z-index:1}
+.jg3d-thumb-state{position:absolute;z-index:2;inset:auto 5px 5px;display:block;padding:4px 5px;border:1px solid rgba(255,255,255,.22);border-radius:6px;background:rgba(23,17,34,.60);color:#f6efff;font-size:6px;font-weight:900;letter-spacing:.45px;text-align:center;backdrop-filter:blur(5px)}
+.jg3d-thumb-state[hidden]{display:none!important}
 .jg3d-ext{position:absolute;right:5px;bottom:5px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:rgba(8,6,12,.58);color:var(--van);font-size:6px;font-weight:900;letter-spacing:.8px}
 .jg3d-card-title{display:block;min-width:0;color:var(--van);font-size:clamp(7px,2vw,10px);font-weight:900;line-height:1.3;letter-spacing:.15px;overflow-wrap:anywhere}
 .jg3d-card-sub{display:block;margin-top:3px;color:var(--muted);font-size:6px;letter-spacing:.55px}
@@ -1700,7 +1702,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <button class="jg3d-view-close fx" id="jg3dClose" type="button" aria-label="Tutup preview">×</button>
     <div class="jg3d-view-name"><small>CF 3D PREVIEW</small><strong id="jg3dModelName">MODEL 3D</strong></div>
     <button class="jg3d-character-btn fx" id="jg3dCharacterBtn" type="button" aria-expanded="false">
-      <img id="jg3dActiveCharacterImg" src="assets/cf3d/characters/ALOK.png" alt=""><span id="jg3dActiveCharacterName">KARAKTER</span><span aria-hidden="true">⌄</span>
+      <img id="jg3dActiveCharacterImg" src="./ALOK.png" alt=""><span id="jg3dActiveCharacterName">KARAKTER</span><span aria-hidden="true">⌄</span>
     </button>
   </div>
   <div class="jg3d-character-menu" id="jg3dCharacterMenu" aria-label="Daftar karakter" aria-hidden="true"></div>
@@ -8169,8 +8171,10 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
  const modelGrid=$('jg3dModelGrid'), viewer=$('jg3dViewer'), canvas=$('jg3dCanvas'), loading=$('jg3dLoading');
  const modelName=$('jg3dModelName'), characterBtn=$('jg3dCharacterBtn'), characterMenu=$('jg3dCharacterMenu');
  if(!modelGrid||!viewer||!canvas||!loading)return;
+ // Semua aset 3D dan gambar karakter berada langsung di root repository.
+ const rootFile=name=>new URL(String(name).split('/').map(encodeURIComponent).join('/'),document.baseURI).href;
  const models=[
-  {name:'Boruto Uzumaki',file:'Boruto_Uzumaki.stl',type:'stl',label:'STL MODEL'},
+  {name:'Boruto Uzumaki',file:'Boruto Uzumaki.stl',type:'stl',label:'STL MODEL'},
   {name:'Cosmic Garou',file:'cosmic_garou_-_one_punch_man.glb',type:'glb',label:'T-POSE RIGGED'},
   {name:'Garou Cosmic',file:'garou_cosmic-_one_punch_man.glb',type:'glb',label:'GLB MODEL'},
   {name:'Garou OPM',file:'garouopm.glb',type:'glb',label:'GLB MODEL'},
@@ -8187,38 +8191,11 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
  let activeCharacter=characters[0], selectedModel=null, libPromise=null, lib=null;
  let renderer=null, scene=null, camera=null, controls=null, activeRoot=null, mixer=null, animationFrame=0, clock=null, resizeObserver=null;
  let focusGoal=null, raycaster=null, ndc=null, toastTimer=0, lastTap=0, lastTapPoint=null;
+ // Renderer kedua hanya satu (bukan satu renderer per kartu), dipakai bergantian
+ // untuk membuat gambar thumbnail asli dari setiap model secara bertahap.
+ let thumbRenderer=null, thumbScene=null, thumbCamera=null, thumbBusy=false, thumbQueue=[], thumbObserver=null;
+ const thumbDone=new Set();
  const toast=(message)=>{const el=$('jg3dToast');if(!el)return;el.textContent=message;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('is-visible'),2600);};
- const cubeSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 18 10v20L24 44 6 34V14L24 4Z"/><path d="M24 4v20m0 0 18-10M24 24 6 14m18 10v20"/><path d="m12 10 18 10M36 10 18 20" opacity=".45"/></svg>';
- models.forEach((model,index)=>{
-  const card=document.createElement('button');card.type='button';card.className='jg3d-model-card fx';card.setAttribute('aria-label','Buka preview '+model.name);
-  const thumb=document.createElement('span');thumb.className='jg3d-thumb';thumb.innerHTML=cubeSvg;
-  const ext=document.createElement('span');ext.className='jg3d-ext';ext.textContent=model.type.toUpperCase();thumb.append(ext);
-  const meta=document.createElement('span');meta.className='jg3d-card-meta';
-  const title=document.createElement('strong');title.className='jg3d-card-title';title.textContent=model.name;
-  const sub=document.createElement('small');sub.className='jg3d-card-sub';sub.textContent=model.label;
-  meta.append(title,sub);card.append(thumb,meta);card.addEventListener('click',()=>openModel(model));modelGrid.append(card);
- });
- $('jgCf3dBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
- $('jg3dLimited')?.addEventListener('click',()=>toast('FITUR TERBATAS'));
- characters.forEach(character=>{
-  const button=document.createElement('button');button.type='button';button.className='jg3d-character-choice';button.dataset.name=character.name;
-  const img=document.createElement('img');img.src='assets/cf3d/characters/'+character.file;img.alt='';
-  const name=document.createElement('span');name.textContent=character.name;
-  button.append(img,name);button.addEventListener('click',()=>{
-   activeCharacter=character;$('jg3dActiveCharacterImg').src='assets/cf3d/characters/'+character.file;
-   $('jg3dActiveCharacterName').textContent=character.name;
-   characterMenu.querySelectorAll('.jg3d-character-choice').forEach(el=>el.classList.toggle('is-selected',el.dataset.name===character.name));
-   closeCharacterMenu();toast('PROFIL KARAKTER '+character.name+' DIPILIH');
-  });characterMenu.append(button);
- });
- function closeCharacterMenu(){characterMenu.classList.remove('is-open');characterMenu.setAttribute('aria-hidden','true');characterBtn.setAttribute('aria-expanded','false');}
- characterBtn.addEventListener('click',()=>{
-  const opening=!characterMenu.classList.contains('is-open');characterMenu.classList.toggle('is-open',opening);
-  characterMenu.setAttribute('aria-hidden',String(!opening));characterBtn.setAttribute('aria-expanded',String(opening));
- });
- $('jg3dClose').addEventListener('click',closeViewer);
- viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
- window.addEventListener('keydown',event=>{if(event.key==='Escape'&&viewer.classList.contains('is-open'))closeViewer();});
  async function getLib(){
   if(!libPromise){libPromise=Promise.all([
    import('three'),
@@ -8228,6 +8205,140 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
   ]).then(([THREE,orbit,gltf,stl])=>({THREE,OrbitControls:orbit.OrbitControls,GLTFLoader:gltf.GLTFLoader,STLLoader:stl.STLLoader})).catch(error=>{libPromise=null;throw error;});}
   return libPromise;
  }
+ async function loadModelAsset(model){
+  const THREE=lib.THREE, url=rootFile(model.file);
+  if(model.type==='glb'){
+   const loader=new lib.GLTFLoader();loader.setCrossOrigin('anonymous');
+   const gltf=await loader.loadAsync(url);const root=gltf.scene||gltf.scenes?.[0];
+   if(!root)throw new Error('Scene 3D tidak ditemukan: '+model.file);
+   let localMixer=null;
+   if(Array.isArray(gltf.animations)&&gltf.animations.length){
+    const pose=gltf.animations.find(clip=>/t.?pose|bind.?pose|a.?pose/i.test(clip.name));
+    const clip=pose||gltf.animations[0];localMixer=new THREE.AnimationMixer(root);
+    const action=localMixer.clipAction(clip);action.play();if(pose)action.paused=true;localMixer.update(0);
+   }
+   return {root,mixer:localMixer};
+  }
+  const loader=new lib.STLLoader();const geometry=await loader.loadAsync(url);geometry.computeVertexNormals();
+  const material=new THREE.MeshStandardMaterial({color:0xcac3dc,roughness:.64,metalness:.12});
+  const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;
+  const root=new THREE.Group();root.add(mesh);return {root,mixer:null};
+ }
+ function disposeTree(root){
+  if(!root)return;const geos=new Set(),mats=new Set(),textures=new Set();
+  root.traverse(obj=>{
+   if(obj.geometry&&!geos.has(obj.geometry)){geos.add(obj.geometry);obj.geometry.dispose();}
+   const list=Array.isArray(obj.material)?obj.material:(obj.material?[obj.material]:[]);
+   list.forEach(mat=>{if(!mat||mats.has(mat))return;mats.add(mat);for(const value of Object.values(mat)){if(value?.isTexture&&!textures.has(value)){textures.add(value);value.dispose();}}mat.dispose();});
+  });
+ }
+ function prepareModel(root,isStl,heightTarget=3.25){
+  const THREE=lib.THREE;if(isStl)root.rotation.x=-Math.PI/2;
+  root.updateMatrixWorld(true);let box=new THREE.Box3().setFromObject(root);let size=box.getSize(new THREE.Vector3());
+  const height=Math.max(size.y,size.x*.8,size.z*.8,.001);root.scale.setScalar(heightTarget/height);root.updateMatrixWorld(true);
+  box=new THREE.Box3().setFromObject(root);const center=box.getCenter(new THREE.Vector3());
+  root.position.x-=center.x;root.position.z-=center.z;root.position.y-=box.min.y-.085;root.updateMatrixWorld(true);
+  return new THREE.Box3().setFromObject(root);
+ }
+ async function ensureThumbRenderer(){
+  if(thumbRenderer)return;
+  const THREE=lib.THREE,offscreen=document.createElement('canvas');
+  try{
+   thumbRenderer=new THREE.WebGLRenderer({canvas:offscreen,alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+  }catch(error){throw new Error('WebGL thumbnail tidak tersedia pada browser ini.');}
+  thumbRenderer.setPixelRatio(1);thumbRenderer.setSize(240,240,false);
+  thumbRenderer.outputColorSpace=THREE.SRGBColorSpace;thumbRenderer.toneMapping=THREE.ACESFilmicToneMapping;thumbRenderer.toneMappingExposure=1.08;
+  thumbScene=new THREE.Scene();thumbScene.background=new THREE.Color(0xd8d6df);thumbScene.fog=new THREE.Fog(0xd8d6df,9,24);
+  thumbCamera=new THREE.PerspectiveCamera(34,1,.03,100);
+  thumbScene.add(new THREE.HemisphereLight(0xffffff,0x80758f,2.05));
+  const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(4,7,5);thumbScene.add(key);
+  const fill=new THREE.DirectionalLight(0xd9c9ff,1.4);fill.position.set(-4,3,-4);thumbScene.add(fill);
+ }
+ async function renderThumbnail(model,thumb,state,image){
+  await getLib();await ensureThumbRenderer();
+  state.textContent='MEMUAT MODEL 3D…';state.hidden=false;
+  const {root,mixer:localMixer}=await loadModelAsset(model);
+  let cleanupMixer=localMixer;
+  try{
+   const box=prepareModel(root,model.type==='stl',2.55);thumbScene.add(root);
+   const sphere=box.getBoundingSphere(new lib.THREE.Sphere());const radius=Math.max(sphere.radius,.25),center=sphere.center;
+   const direction=new lib.THREE.Vector3(1.0,.58,1.35).normalize();
+   const distance=(radius/Math.sin(lib.THREE.MathUtils.degToRad(34/2)))*1.03;
+   thumbCamera.position.copy(center).addScaledVector(direction,distance);thumbCamera.lookAt(center);
+   thumbCamera.near=Math.max(.01,radius/100);thumbCamera.far=radius*30;thumbCamera.updateProjectionMatrix();
+   root.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}});
+   if(cleanupMixer)cleanupMixer.update(0);
+   thumbRenderer.render(thumbScene,thumbCamera);
+   const preview=thumbRenderer.domElement.toDataURL('image/webp',.82);
+   image.src=preview;image.hidden=false;state.hidden=true;thumbDone.add(model.file);
+  }finally{
+   thumbScene.remove(root);if(cleanupMixer){cleanupMixer.stopAllAction();cleanupMixer=null;}disposeTree(root);
+   thumbRenderer.clear();
+  }
+ }
+ async function drainThumbQueue(){
+  if(thumbBusy)return;thumbBusy=true;
+  try{
+   while(thumbQueue.length){
+    const item=thumbQueue.shift();if(!item||thumbDone.has(item.model.file))continue;
+    try{await renderThumbnail(item.model,item.thumb,item.state,item.image);}
+    catch(error){console.warn('Thumbnail model tidak dapat dibuat:',item.model.file,error);item.state.textContent='PREVIEW GAGAL · KETUK UNTUK COBA';item.state.hidden=false;}
+   }
+  }finally{thumbBusy=false;}
+ }
+ function queueThumbnail(model,card){
+  if(thumbDone.has(model.file)||card.dataset.thumbQueued==='1')return;
+  card.dataset.thumbQueued='1';
+  const thumb=card.querySelector('.jg3d-thumb'),state=thumb.querySelector('.jg3d-thumb-state'),image=thumb.querySelector('.jg3d-thumb-image');
+  thumbQueue.push({model,thumb,state,image});drainThumbQueue();
+ }
+ models.forEach(model=>{
+  const card=document.createElement('button');card.type='button';card.className='jg3d-model-card fx';card.setAttribute('aria-label','Buka preview '+model.name);
+  const thumb=document.createElement('span');thumb.className='jg3d-thumb';
+  const img=document.createElement('img');img.className='jg3d-thumb-image';img.alt='Preview 3D '+model.name;img.loading='lazy';img.hidden=true;
+  const state=document.createElement('span');state.className='jg3d-thumb-state';state.textContent='PREVIEW MODEL 3D';
+  const ext=document.createElement('span');ext.className='jg3d-ext';ext.textContent=model.type.toUpperCase();
+  thumb.append(img,state,ext);
+  const meta=document.createElement('span');meta.className='jg3d-card-meta';
+  const title=document.createElement('strong');title.className='jg3d-card-title';title.textContent=model.name;
+  const sub=document.createElement('small');sub.className='jg3d-card-sub';sub.textContent=model.label;
+  meta.append(title,sub);card.append(thumb,meta);card.addEventListener('click',()=>openModel(model));modelGrid.append(card);
+ });
+ if('IntersectionObserver' in window){
+  thumbObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;thumbObserver.unobserve(entry.target);
+   const index=Number(entry.target.dataset.modelIndex);if(Number.isInteger(index)&&models[index])queueThumbnail(models[index],entry.target);
+  }),{root:null,rootMargin:'240px 0px',threshold:.01});
+  [...modelGrid.children].forEach((card,index)=>{card.dataset.modelIndex=String(index);thumbObserver.observe(card);});
+ }else{
+  [...modelGrid.children].forEach((card,index)=>{card.dataset.modelIndex=String(index);if(index<3)queueThumbnail(models[index],card);});
+ }
+ window.addEventListener('jg-home-view-change',event=>{
+  if(event.detail?.view!=='cf3d')return;
+  [...modelGrid.children].forEach((card,index)=>{if(!thumbDone.has(models[index].file)){if(thumbObserver)thumbObserver.observe(card);else if(index<3)queueThumbnail(models[index],card);}});
+ });
+ $('jgCf3dBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
+ $('jg3dLimited')?.addEventListener('click',()=>toast('FITUR TERBATAS'));
+ characters.forEach(character=>{
+  const button=document.createElement('button');button.type='button';button.className='jg3d-character-choice';button.dataset.name=character.name;
+  const img=document.createElement('img');img.src=rootFile(character.file);img.alt='';
+  const name=document.createElement('span');name.textContent=character.name;
+  button.append(img,name);button.addEventListener('click',()=>{
+   activeCharacter=character;$('jg3dActiveCharacterImg').src=rootFile(character.file);
+   $('jg3dActiveCharacterName').textContent=character.name;
+   characterMenu.querySelectorAll('.jg3d-character-choice').forEach(el=>el.classList.toggle('is-selected',el.dataset.name===character.name));
+   closeCharacterMenu();toast('PROFIL KARAKTER '+character.name+' DIPILIH');
+  });characterMenu.append(button);
+ });
+ $('jg3dActiveCharacterImg').src=rootFile(activeCharacter.file);
+ function closeCharacterMenu(){characterMenu.classList.remove('is-open');characterMenu.setAttribute('aria-hidden','true');characterBtn.setAttribute('aria-expanded','false');}
+ characterBtn.addEventListener('click',()=>{
+  const opening=!characterMenu.classList.contains('is-open');characterMenu.classList.toggle('is-open',opening);
+  characterMenu.setAttribute('aria-hidden',String(!opening));characterBtn.setAttribute('aria-expanded',String(opening));
+ });
+ $('jg3dClose').addEventListener('click',closeViewer);
+ viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&viewer.classList.contains('is-open'))closeViewer();});
  function makeFloorTexture(THREE){
   const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');
   const g=ctx.createRadialGradient(256,256,15,256,256,360);
@@ -8236,14 +8347,15 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
   const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;return texture;
  }
  function initScene(){
-  if(renderer)return;
+  if(scene&&camera&&controls)return;
   const THREE=lib.THREE;
-  try{
-   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
-  }catch(error){throw new Error('Browser tidak dapat membuka WebGL untuk preview 3D.');}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  if(!renderer){
+   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});}
+   catch(error){throw new Error('Browser tidak dapat membuka WebGL untuk preview 3D.');}
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;
+   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  }
   scene=new THREE.Scene();scene.background=new THREE.Color(0xd8d6df);scene.fog=new THREE.Fog(0xd8d6df,12,38);
   camera=new THREE.PerspectiveCamera(34,1,.08,120);camera.position.set(4.4,3.1,5.8);
   const hemi=new THREE.HemisphereLight(0xffffff,0x827a91,2.0);scene.add(hemi);
@@ -8257,7 +8369,7 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
   controls.minPolarAngle=.16;controls.maxPolarAngle=1.47;controls.target.set(0,1.55,0);controls.update();
   raycaster=new THREE.Raycaster();ndc=new THREE.Vector2();clock=new THREE.Clock();
   const resize=()=>{const w=viewer.clientWidth,h=viewer.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
-  resizeObserver=new ResizeObserver(resize);resizeObserver.observe(viewer);window.addEventListener('resize',resize,{passive:true});resize();
+  if(resizeObserver)resizeObserver.disconnect();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(viewer);window.addEventListener('resize',resize,{passive:true});resize();
   renderer.domElement.addEventListener('pointerup',onCanvasPointerUp,{passive:true});
  }
  function disposeObject(root){
@@ -8270,38 +8382,17 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
  function clearModel(){
   if(!activeRoot)return;if(mixer){mixer.stopAllAction();mixer=null;}scene.remove(activeRoot);disposeObject(activeRoot);activeRoot=null;focusGoal=null;
  }
- function normalizeModel(root,isStl){
-  const THREE=lib.THREE;if(isStl)root.rotation.x=-Math.PI/2;
-  root.updateMatrixWorld(true);let box=new THREE.Box3().setFromObject(root);let size=box.getSize(new THREE.Vector3());
-  let height=Math.max(size.y,size.x*.8,size.z*.8,.001);root.scale.setScalar(3.25/height);root.updateMatrixWorld(true);
-  box=new THREE.Box3().setFromObject(root);const center=box.getCenter(new THREE.Vector3());
-  root.position.x-=center.x;root.position.z-=center.z;root.position.y-=box.min.y-.085;root.updateMatrixWorld(true);
-  const normalized=new THREE.Box3().setFromObject(root);return {height:normalized.max.y-normalized.min.y,center:normalized.getCenter(new THREE.Vector3())};
- }
+ function normalizeModel(root,isStl){return prepareModel(root,isStl,3.25);}
  async function load3DModel(model){
-  const THREE=lib.THREE;clearModel();
-  let root;
-  const url='assets/cf3d/models/'+model.file;
-  if(model.type==='glb'){
-   const loader=new lib.GLTFLoader();loader.setCrossOrigin('anonymous');const gltf=await loader.loadAsync(url);
-   root=gltf.scene||gltf.scenes?.[0];if(!root)throw new Error('Scene 3D tidak ditemukan pada file model.');
-   if(Array.isArray(gltf.animations)&&gltf.animations.length){
-    const pose=gltf.animations.find(clip=>/t.?pose|bind.?pose|a.?pose/i.test(clip.name));
-    const clip=pose||gltf.animations[0];mixer=new THREE.AnimationMixer(root);const action=mixer.clipAction(clip);action.play();
-    if(pose){action.paused=true;action.time=0;mixer.update(0);}
-   }
-  }else{
-   const loader=new lib.STLLoader();const geometry=await loader.loadAsync(url);geometry.computeVertexNormals();
-   const material=new THREE.MeshStandardMaterial({color:0xcac3dc,roughness:.64,metalness:.12});
-   const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;root=new THREE.Group();root.add(mesh);
-  }
+  const {root,mixer:loadedMixer}=await loadModelAsset(model);clearModel();mixer=loadedMixer;
   root.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(mat=>{if(mat){if(mat.roughness!==undefined)mat.roughness=Math.max(.38,mat.roughness);mat.needsUpdate=true;}});}}});
   const fit=normalizeModel(root,model.type==='stl');scene.add(root);activeRoot=root;
-  const y=Math.max(.9,fit.height*.51);controls.target.set(0,y,0);
-  const dist=Math.max(5.4,fit.height*2.55);camera.position.set(dist*.68,fit.height*.82,dist*.88);
-  controls.minDistance=Math.max(2.1,fit.height*.65);controls.maxDistance=Math.max(13,fit.height*4.2);
-  controls.minPolarAngle=.16;controls.maxPolarAngle=1.47;controls.update();
-  $('jg3dLoading').hidden=true;
+  const box=new lib.THREE.Box3().setFromObject(root),center=box.getCenter(new lib.THREE.Vector3());
+  const y=Math.max(.9,fit.getSize(new lib.THREE.Vector3()).y*.51);controls.target.set(center.x,y,center.z);
+  const height=Math.max(.5,fit.getSize(new lib.THREE.Vector3()).y),dist=Math.max(5.4,height*2.55);
+  camera.position.set(center.x+dist*.68,center.y+height*.82,center.z+dist*.88);
+  controls.minDistance=Math.max(2.1,height*.65);controls.maxDistance=Math.max(13,height*4.2);
+  controls.minPolarAngle=.16;controls.maxPolarAngle=1.47;controls.update();$('jg3dLoading').hidden=true;
  }
  function onCanvasPointerUp(event){
   if(!activeRoot)return;const now=performance.now(),point={x:event.clientX,y:event.clientY};
@@ -8315,23 +8406,19 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
  }
  function frame(){
   if(!viewer.classList.contains('is-open')||!renderer)return;
-  animationFrame=requestAnimationFrame(frame);
-  const delta=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(delta);
+  animationFrame=requestAnimationFrame(frame);const delta=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(delta);
   if(focusGoal&&controls){controls.target.lerp(focusGoal,.095);if(controls.target.distanceTo(focusGoal)<.015){controls.target.copy(focusGoal);focusGoal=null;}}
   controls?.update();renderer.render(scene,camera);
  }
  async function openModel(model){
   selectedModel=model;modelName.textContent=model.name;loading.hidden=false;loading.textContent='MEMUAT '+model.name.toUpperCase()+'…';
   closeCharacterMenu();viewer.classList.add('is-open');viewer.setAttribute('aria-hidden','false');document.body.classList.add('lock');
-  try{
-   lib=lib||await getLib();initScene();
-   await load3DModel(model);clock.start();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(frame);
-  }catch(error){console.error('CF 3D preview:',error);loading.hidden=false;loading.textContent=String(error?.message||'MODEL GAGAL DIMUAT');}
+  try{lib=lib||await getLib();initScene();await load3DModel(model);clock.start();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(frame);}
+  catch(error){console.error('CF 3D preview:',error);loading.hidden=false;loading.textContent=String(error?.message||'MODEL GAGAL DIMUAT');}
  }
  function closeViewer(){
   viewer.classList.remove('is-open');viewer.setAttribute('aria-hidden','true');document.body.classList.remove('lock');closeCharacterMenu();cancelAnimationFrame(animationFrame);
  }
- // Keep canvas rendering paused while the full-screen viewer is closed.
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(animationFrame);else if(viewer.classList.contains('is-open')&&renderer){clock.start();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(frame);}});
  window.addEventListener('jg-home-view-change',event=>{if(event.detail?.view!=='cf3d'&&viewer.classList.contains('is-open'))closeViewer();});
 })();
