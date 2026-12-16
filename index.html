@@ -717,6 +717,51 @@ html,body{max-width:100%;overflow-x:hidden}
   #jgCategoryHub #nav .nv svg{width:28px!important;height:28px!important}
 }
 
+
+/* ===== CF 3D — JAYN TOOLS glass / violet ===== */
+.jg-cf3d-page{min-height:calc(100dvh - var(--hh) - var(--st) - var(--nh) - var(--sb) - 22px);align-content:start;gap:12px;padding-bottom:22px}
+.jg3d-head{display:flex;align-items:center;gap:10px;padding:3px 2px 8px}
+.jg3d-back{width:35px;height:35px;flex:none;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--van);font-size:21px}
+.jg3d-head-copy{flex:1;min-width:0}.jg3d-kicker{display:block;color:var(--acc);font-size:8px;font-weight:900;letter-spacing:1.8px}.jg3d-title{margin-top:2px;color:var(--van);font-size:18px;font-weight:900;letter-spacing:1px}
+.jg3d-count{padding:6px 9px;border:1px solid var(--glow);border-radius:999px;background:var(--panel2);color:var(--acc);font-size:8px;font-weight:900;white-space:nowrap}
+.jg3d-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 3px;color:var(--muted);font-size:8px;letter-spacing:1px}.jg3d-intro b{color:var(--van);font-size:8px}
+.jg3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.jg3d-model-card{position:relative;min-width:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr;gap:7px;padding:7px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(255,255,255,.075),transparent 58%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px -17px var(--glow);text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+.jg3d-model-card:active{transform:scale(.97)}.jg3d-model-card:hover{border-color:var(--acc);box-shadow:0 0 18px -8px var(--glow)}
+.jg3d-thumb{position:relative;display:grid;place-items:center;aspect-ratio:1.08/1;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:radial-gradient(circle at 50% 32%,rgba(205,184,245,.26),transparent 62%),linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.24))}
+.jg3d-thumb svg{width:42px;height:42px;stroke:var(--acc);fill:none;stroke-width:1.35;filter:drop-shadow(0 0 9px var(--glow))}
+.jg3d-ext{position:absolute;right:5px;bottom:5px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:rgba(8,6,12,.58);color:var(--van);font-size:6px;font-weight:900;letter-spacing:.8px}
+.jg3d-card-title{display:block;min-width:0;color:var(--van);font-size:clamp(7px,2vw,10px);font-weight:900;line-height:1.3;letter-spacing:.15px;overflow-wrap:anywhere}
+.jg3d-card-sub{display:block;margin-top:3px;color:var(--muted);font-size:6px;letter-spacing:.55px}
+.jg3d-limited{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:49px;margin-top:4px;padding:10px 16px;overflow:hidden;border:1px solid rgba(226,210,255,.34);border-radius:15px;background:linear-gradient(125deg,rgba(150,110,220,.35),rgba(43,36,58,.86) 52%,rgba(154,143,173,.32)),var(--panel2);box-shadow:0 0 24px -9px var(--glow),inset 0 1px 0 rgba(255,255,255,.22);color:var(--van);font-size:11px;font-weight:900;letter-spacing:1.25px}
+.jg3d-limited:before{content:"";position:absolute;z-index:-1;top:-45%;bottom:-45%;left:-45%;width:28%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);animation:jg3dShine 4.2s ease-in-out infinite}
+.jg3d-limited svg{width:17px;height:17px;fill:none;stroke:var(--van);stroke-width:1.8;flex:none}
+@keyframes jg3dShine{0%,58%{left:-45%;opacity:0}68%{opacity:1}100%{left:125%;opacity:0}}
+#jg3dViewer{position:fixed;inset:0;z-index:10040;overflow:hidden;visibility:hidden;pointer-events:none;transform:translateY(100%);opacity:.7;transition:transform .48s cubic-bezier(.2,.82,.22,1),opacity .35s,visibility .48s;background:linear-gradient(180deg,#e5e3e9 0%,#c8c3d0 54%,#9793a2 100%);isolation:isolate;}
+#jg3dViewer.is-open{visibility:visible;pointer-events:auto;transform:translateY(0);opacity:1}
+#jg3dViewport{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.9),rgba(226,223,232,.72) 42%,rgba(171,164,184,.84) 100%);touch-action:none}
+#jg3dCanvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.jg3d-view-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(248,247,252,.65),transparent 26%,transparent 72%,rgba(75,65,91,.19));z-index:2}
+.jg3d-view-top{position:absolute;z-index:5;top:calc(10px + var(--st));left:12px;right:12px;display:flex;align-items:center;gap:9px;pointer-events:none}
+.jg3d-view-top>*{pointer-events:auto}
+.jg3d-view-close{width:39px;height:39px;display:grid;place-items:center;flex:none;border:1px solid rgba(255,255,255,.7);border-radius:13px;background:rgba(30,24,42,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:26px;box-shadow:0 8px 22px rgba(33,23,48,.2)}
+.jg3d-view-name{flex:1;min-width:0;padding:9px 12px;border:1px solid rgba(255,255,255,.66);border-radius:13px;background:rgba(247,246,251,.64);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);color:#292436;box-shadow:0 8px 22px rgba(33,23,48,.12)}
+.jg3d-view-name small{display:block;color:#756a89;font-size:7px;font-weight:900;letter-spacing:1.5px}.jg3d-view-name strong{display:block;margin-top:2px;font-size:11px;font-weight:900;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jg3d-character-btn{min-height:39px;display:flex;align-items:center;gap:7px;padding:0 11px;border:1px solid rgba(255,255,255,.7);border-radius:13px;background:rgba(30,24,42,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:8px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.jg3d-character-btn img{width:22px;height:22px;object-fit:contain;border-radius:7px;background:rgba(255,255,255,.12)}
+.jg3d-character-menu{position:absolute;z-index:9;top:calc(57px + var(--st));right:12px;width:min(300px,calc(100vw - 24px));padding:10px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:rgba(28,23,39,.86);-webkit-backdrop-filter:blur(19px);backdrop-filter:blur(19px);box-shadow:0 18px 42px rgba(28,20,42,.3);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;opacity:0;transform:translateY(-7px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s}
+.jg3d-character-menu.is-open{opacity:1;transform:none;pointer-events:auto}
+.jg3d-character-choice{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.06);color:#f5efff;text-align:left;font-size:9px;font-weight:900}
+.jg3d-character-choice img{width:31px;height:31px;flex:none;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.08)}.jg3d-character-choice.is-selected{border-color:#d2baff;background:rgba(192,163,245,.18)}
+.jg3d-view-tip{position:absolute;z-index:4;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:9px 13px;border:1px solid rgba(255,255,255,.62);border-radius:999px;background:rgba(36,30,49,.52);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);color:#fff;text-align:center;font-size:7px;font-weight:900;letter-spacing:.8px;box-shadow:0 8px 22px rgba(30,22,43,.13);pointer-events:none}
+.jg3d-loading{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80vw;padding:13px 17px;border:1px solid rgba(255,255,255,.7);border-radius:13px;background:rgba(35,29,48,.62);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;text-align:center;pointer-events:none}
+.jg3d-loading[hidden]{display:none}
+#jg3dToast{position:fixed;z-index:10060;left:50%;bottom:calc(var(--nh) + var(--sb) + 18px);transform:translate(-50%,16px);opacity:0;pointer-events:none;max-width:calc(100vw - 30px);padding:10px 17px;border:1px solid var(--acc);border-radius:13px;background:rgba(24,18,34,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 24px -8px var(--glow);color:var(--van);font-size:10px;font-weight:900;letter-spacing:1px;text-align:center;transition:opacity .22s,transform .22s}
+#jg3dToast.is-visible{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.jg-cf3d-page{max-width:920px;margin-left:auto;margin-right:auto}.jg3d-grid{gap:12px}.jg3d-model-card{padding:10px}.jg3d-thumb{aspect-ratio:1.35/1}.jg3d-thumb svg{width:58px;height:58px}.jg3d-card-title{font-size:11px}.jg3d-card-sub{font-size:7px}}
+@media(max-width:390px){.jg3d-grid{gap:6px}.jg3d-model-card{padding:5px;gap:5px}.jg3d-thumb{border-radius:8px}.jg3d-view-top{left:8px;right:8px;gap:6px}.jg3d-view-close{width:35px;height:35px}.jg3d-character-btn{padding:0 8px;font-size:7px}.jg3d-view-name{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){#jg3dViewer,.jg3d-character-menu,#jg3dToast{transition:none!important}.jg3d-limited:before{animation:none!important}}
+
 </style>
 
 <style id="jg-feature-category-styles">
@@ -1093,6 +1138,31 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.jg-video-frame{animation:none}}
 </style>
 
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<style id="jg-youtube-pet-layout-fix">
+/* Tempatkan CONFIG YOUTUBE berdampingan dengan PET pada baris terakhir. */
+#jgCategoryHub #nav .nv[data-id="w5"]{
+  grid-column:2!important;
+  grid-row:3!important;
+  width:100%!important;
+  justify-self:stretch!important;
+}
+#jgCategoryHub #nav .nv[data-id="pet"]{
+  grid-column:3!important;
+  grid-row:3!important;
+  width:100%!important;
+  justify-self:stretch!important;
+}
+</style>
 </head>
 <body class="jg-home-view" data-jg-view="hub">
 <audio id="jgBgm" loop="" playsinline="" preload="auto" src="assets/music.mp3"></audio>
@@ -1608,7 +1678,37 @@ html,body{max-width:100%;overflow-x:hidden}
 <p class="jg-as-hint">PILIH LAGU.</p>
 <p aria-live="polite" class="jg-ts-status" id="jgAudioStatus">SUARA BAWAAN AKTIF.</p>
 </section>
-</section><section class="card" hidden="" id="itemCard"><h2>PILIH ITEM <small id="cnt"></small></h2><div id="drws"></div></section></section></main>
+</section><section class="card" hidden="" id="itemCard"><h2>PILIH ITEM <small id="cnt"></small></h2><div id="drws"></div></section></section>
+<section aria-label="CF 3D model" class="jg-page jg-local-page jg-cf3d-page" id="jgCf3dPage" hidden>
+  <div class="jg3d-head">
+    <button aria-label="Kembali ke kategori" class="jg3d-back fx" id="jgCf3dBack" type="button">‹</button>
+    <div class="jg3d-head-copy"><span class="jg3d-kicker">3D MODEL LIBRARY</span><h1 class="jg3d-title">CF 3D</h1></div>
+    <span class="jg3d-count">9 MODEL</span>
+  </div>
+  <div class="jg3d-intro"><span>PILIH MODEL UNTUK MEMBUKA PREVIEW 3D</span><b>3 KOLOM</b></div>
+  <div aria-label="Daftar model 3D" class="jg3d-grid" id="jg3dModelGrid"></div>
+  <button class="jg3d-limited fx" id="jg3dLimited" type="button">
+    <span>FITUR TERBATAS</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"></path></svg>
+  </button>
+</section>
+</main>
+<div aria-hidden="true" id="jg3dViewer">
+  <div id="jg3dViewport"><canvas id="jg3dCanvas" aria-label="Preview model 3D"></canvas></div>
+  <div class="jg3d-view-vignette"></div>
+  <div class="jg3d-view-top">
+    <button class="jg3d-view-close fx" id="jg3dClose" type="button" aria-label="Tutup preview">×</button>
+    <div class="jg3d-view-name"><small>CF 3D PREVIEW</small><strong id="jg3dModelName">MODEL 3D</strong></div>
+    <button class="jg3d-character-btn fx" id="jg3dCharacterBtn" type="button" aria-expanded="false">
+      <img id="jg3dActiveCharacterImg" src="assets/cf3d/characters/ALOK.png" alt=""><span id="jg3dActiveCharacterName">KARAKTER</span><span aria-hidden="true">⌄</span>
+    </button>
+  </div>
+  <div class="jg3d-character-menu" id="jg3dCharacterMenu" aria-label="Daftar karakter" aria-hidden="true"></div>
+  <div class="jg3d-loading" id="jg3dLoading">MENYIAPKAN MODEL 3D…</div>
+  <div class="jg3d-view-tip">GESER UNTUK MEMUTAR · CUBIT UNTUK ZOOM · KETUK 2× UNTUK PINDAH FOKUS</div>
+</div>
+<div id="jg3dToast" role="status" aria-live="polite"></div>
+
 <div id="webs"></div>
 <div class="bar" hidden="" id="bar"><span id="cnt2"></span><button class="btn fx" id="dlBtn">PROSES CONFIG</button></div>
 
@@ -2719,11 +2819,13 @@ const IC={
   txt:"M5 6h14M12 6v14M8.5 20h7",
   yt:"M3 8a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM10 9v6l5-3z",
   gloo:"M3 20V8l4-4 5 3 5-3 4 4v12H3zM3 12h18M8 7v5M16 7v5M8 12v8M16 12v8",
+  cube:"M12 2.8 20 7.2v9.4l-8 4.6-8-4.6V7.2l8-4.4zm0 0v9.3m0 0 8-4.9m-8 4.9-8-4.9m8 4.9v9.1",
   pet:"M5.8 10.1c1.2 0 2.1-1.3 2.1-2.9S7 4.3 5.8 4.3 3.7 5.6 3.7 7.2s.9 2.9 2.1 2.9zm4.7-2c1.2 0 2.1-1.3 2.1-2.9s-.9-2.9-2.1-2.9-2.1 1.3-2.1 2.9.9 2.9 2.1 2.9zm4.7 0c1.2 0 2.1-1.3 2.1-2.9s-.9-2.9-2.1-2.9-2.1 1.3-2.1 2.9.9 2.9 2.1 2.9zm4.1 2c1.2 0 2.1-1.3 2.1-2.9s-.9-2.9-2.1-2.9-2.1 1.3-2.1 2.9.9 2.9 2.1 2.9zM12 11c-2.8 0-4.2 1.6-5.7 3.1-1.1 1.1-2 2.1-2 3.5 0 1.7 1.3 3.1 3 3.1 1.5 0 2.1-.8 4.7-.8s3.2.8 4.7.8c1.7 0 3-1.4 3-3.1 0-1.4-.9-2.4-2-3.5C16.2 12.6 14.8 11 12 11z"
 };
 const NAV=[
   ["home","ALOK & IGNIS","char"],
   ["ready","CONFIG SIAP PAKAI","ready"],
+  ["cf3d","CF 3D","cube"],
   ["gloo","GLOO WAL","gloo","https://glo.jayn.my.id/"],
   ["w6","CHAT","chat","https://jaynzz.lovable.app/chat"],
   ["w2","BACKSOUND LOBI","snd","https://x.jaynzz.workers.dev/"],
@@ -2802,7 +2904,7 @@ NAV.forEach(([id,label,icon])=>{
   categoryGrid.append(button);
 });
 function setLocalPanel(id){
-  const panels={hub:$("#jgCategoryHub"),home:$("#jgConfigModePanel"),ready:$("#jgReadyPage"),config:$("#jgConfigWorkspace")};
+  const panels={hub:$("#jgCategoryHub"),home:$("#jgConfigModePanel"),ready:$("#jgReadyPage"),config:$("#jgConfigWorkspace"),cf3d:$("#jgCf3dPage")};
   Object.entries(panels).forEach(([key,panel])=>{
     if(!panel)return;
     const shouldShow=key===id;
@@ -2812,7 +2914,7 @@ function setLocalPanel(id){
 }
 function show(id){
   view=id;
-  const local=["hub","home","ready","config"].includes(id);
+  const local=["hub","home","ready","config","cf3d"].includes(id);
   const hub=id==="hub";
   document.body.classList.toggle("jg-home-view",hub);
   document.body.classList.toggle("jg-config-workspace-view",id==="config");
@@ -8056,6 +8158,182 @@ async function v(B){const nextAssets=r.assets;if(nextAssets!==a){a=nextAssets;R.
     try { localStorage.setItem(STORAGE_KEY, '1'); } catch(error) {}
     promo.hidden = true;
   });
+})();
+</script>
+
+
+<script id="jgCf3dController">
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const modelGrid=$('jg3dModelGrid'), viewer=$('jg3dViewer'), canvas=$('jg3dCanvas'), loading=$('jg3dLoading');
+ const modelName=$('jg3dModelName'), characterBtn=$('jg3dCharacterBtn'), characterMenu=$('jg3dCharacterMenu');
+ if(!modelGrid||!viewer||!canvas||!loading)return;
+ const models=[
+  {name:'Boruto Uzumaki',file:'Boruto_Uzumaki.stl',type:'stl',label:'STL MODEL'},
+  {name:'Cosmic Garou',file:'cosmic_garou_-_one_punch_man.glb',type:'glb',label:'T-POSE RIGGED'},
+  {name:'Garou Cosmic',file:'garou_cosmic-_one_punch_man.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Garou OPM',file:'garouopm.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Matina',file:'matina.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Mika Melatika',file:'mika_melatika_from_nijisanji_alt_outfit.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Boros OPM',file:'opm_boros.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Todoroki Shoto',file:'todoroki_shoto_hero_traje_beta.glb',type:'glb',label:'GLB MODEL'},
+  {name:'Ultraman Rig',file:'ultraman_rig_updated.glb',type:'glb',label:'RIGGED GLB'}
+ ];
+ const characters=[
+  {name:'ALOK',file:'ALOK.png'},{name:'HOMER',file:'HOMER.png'},
+  {name:'MARO',file:'MARO.png'},{name:'SHIROU',file:'SHIROU.png'}
+ ];
+ let activeCharacter=characters[0], selectedModel=null, libPromise=null, lib=null;
+ let renderer=null, scene=null, camera=null, controls=null, activeRoot=null, mixer=null, animationFrame=0, clock=null, resizeObserver=null;
+ let focusGoal=null, raycaster=null, ndc=null, toastTimer=0, lastTap=0, lastTapPoint=null;
+ const toast=(message)=>{const el=$('jg3dToast');if(!el)return;el.textContent=message;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('is-visible'),2600);};
+ const cubeSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 18 10v20L24 44 6 34V14L24 4Z"/><path d="M24 4v20m0 0 18-10M24 24 6 14m18 10v20"/><path d="m12 10 18 10M36 10 18 20" opacity=".45"/></svg>';
+ models.forEach((model,index)=>{
+  const card=document.createElement('button');card.type='button';card.className='jg3d-model-card fx';card.setAttribute('aria-label','Buka preview '+model.name);
+  const thumb=document.createElement('span');thumb.className='jg3d-thumb';thumb.innerHTML=cubeSvg;
+  const ext=document.createElement('span');ext.className='jg3d-ext';ext.textContent=model.type.toUpperCase();thumb.append(ext);
+  const meta=document.createElement('span');meta.className='jg3d-card-meta';
+  const title=document.createElement('strong');title.className='jg3d-card-title';title.textContent=model.name;
+  const sub=document.createElement('small');sub.className='jg3d-card-sub';sub.textContent=model.label;
+  meta.append(title,sub);card.append(thumb,meta);card.addEventListener('click',()=>openModel(model));modelGrid.append(card);
+ });
+ $('jgCf3dBack')?.addEventListener('click',()=>window.__jgShowView?.('hub'));
+ $('jg3dLimited')?.addEventListener('click',()=>toast('FITUR TERBATAS'));
+ characters.forEach(character=>{
+  const button=document.createElement('button');button.type='button';button.className='jg3d-character-choice';button.dataset.name=character.name;
+  const img=document.createElement('img');img.src='assets/cf3d/characters/'+character.file;img.alt='';
+  const name=document.createElement('span');name.textContent=character.name;
+  button.append(img,name);button.addEventListener('click',()=>{
+   activeCharacter=character;$('jg3dActiveCharacterImg').src='assets/cf3d/characters/'+character.file;
+   $('jg3dActiveCharacterName').textContent=character.name;
+   characterMenu.querySelectorAll('.jg3d-character-choice').forEach(el=>el.classList.toggle('is-selected',el.dataset.name===character.name));
+   closeCharacterMenu();toast('PROFIL KARAKTER '+character.name+' DIPILIH');
+  });characterMenu.append(button);
+ });
+ function closeCharacterMenu(){characterMenu.classList.remove('is-open');characterMenu.setAttribute('aria-hidden','true');characterBtn.setAttribute('aria-expanded','false');}
+ characterBtn.addEventListener('click',()=>{
+  const opening=!characterMenu.classList.contains('is-open');characterMenu.classList.toggle('is-open',opening);
+  characterMenu.setAttribute('aria-hidden',String(!opening));characterBtn.setAttribute('aria-expanded',String(opening));
+ });
+ $('jg3dClose').addEventListener('click',closeViewer);
+ viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&viewer.classList.contains('is-open'))closeViewer();});
+ async function getLib(){
+  if(!libPromise){libPromise=Promise.all([
+   import('three'),
+   import('three/addons/controls/OrbitControls.js'),
+   import('three/addons/loaders/GLTFLoader.js'),
+   import('three/addons/loaders/STLLoader.js')
+  ]).then(([THREE,orbit,gltf,stl])=>({THREE,OrbitControls:orbit.OrbitControls,GLTFLoader:gltf.GLTFLoader,STLLoader:stl.STLLoader})).catch(error=>{libPromise=null;throw error;});}
+  return libPromise;
+ }
+ function makeFloorTexture(THREE){
+  const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(256,256,15,256,256,360);
+  g.addColorStop(0,'#bca8e2');g.addColorStop(.28,'#b8b0ca');g.addColorStop(.62,'#d0ced7');g.addColorStop(1,'#e8e7eb');
+  ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;return texture;
+ }
+ function initScene(){
+  if(renderer)return;
+  const THREE=lib.THREE;
+  try{
+   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+  }catch(error){throw new Error('Browser tidak dapat membuka WebGL untuk preview 3D.');}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();scene.background=new THREE.Color(0xd8d6df);scene.fog=new THREE.Fog(0xd8d6df,12,38);
+  camera=new THREE.PerspectiveCamera(34,1,.08,120);camera.position.set(4.4,3.1,5.8);
+  const hemi=new THREE.HemisphereLight(0xffffff,0x827a91,2.0);scene.add(hemi);
+  const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(4.5,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-8;key.shadow.camera.right=8;key.shadow.camera.top=10;key.shadow.camera.bottom=-8;scene.add(key);
+  const fill=new THREE.DirectionalLight(0xd9c9ff,1.3);fill.position.set(-5,4,-4);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({map:makeFloorTexture(THREE),roughness:1,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.receiveShadow=true;scene.add(floor);
+  const platform=new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.72,.1,96),new THREE.MeshStandardMaterial({color:0xb9aecf,roughness:.72,metalness:.08}));platform.position.y=.025;platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.65,.012,8,128),new THREE.MeshBasicMaterial({color:0xeee9fa,transparent:true,opacity:.78}));rim.rotation.x=Math.PI/2;rim.position.y=.08;scene.add(rim);
+  controls=new lib.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.enablePan=false;
+  controls.rotateSpeed=.72;controls.zoomSpeed=.78;controls.minDistance=2.2;controls.maxDistance=18;
+  controls.minPolarAngle=.16;controls.maxPolarAngle=1.47;controls.target.set(0,1.55,0);controls.update();
+  raycaster=new THREE.Raycaster();ndc=new THREE.Vector2();clock=new THREE.Clock();
+  const resize=()=>{const w=viewer.clientWidth,h=viewer.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  resizeObserver=new ResizeObserver(resize);resizeObserver.observe(viewer);window.addEventListener('resize',resize,{passive:true});resize();
+  renderer.domElement.addEventListener('pointerup',onCanvasPointerUp,{passive:true});
+ }
+ function disposeObject(root){
+  if(!root||!lib)return;const seenGeometry=new Set(),seenMaterial=new Set(),seenTexture=new Set();
+  root.traverse(obj=>{if(obj.geometry&&!seenGeometry.has(obj.geometry)){seenGeometry.add(obj.geometry);obj.geometry.dispose();}
+   const materials=Array.isArray(obj.material)?obj.material:(obj.material?[obj.material]:[]);
+   materials.forEach(mat=>{if(!mat||seenMaterial.has(mat))return;seenMaterial.add(mat);Object.values(mat).forEach(value=>{if(value&&value.isTexture&&!seenTexture.has(value)){seenTexture.add(value);value.dispose();}});mat.dispose();});
+  });
+ }
+ function clearModel(){
+  if(!activeRoot)return;if(mixer){mixer.stopAllAction();mixer=null;}scene.remove(activeRoot);disposeObject(activeRoot);activeRoot=null;focusGoal=null;
+ }
+ function normalizeModel(root,isStl){
+  const THREE=lib.THREE;if(isStl)root.rotation.x=-Math.PI/2;
+  root.updateMatrixWorld(true);let box=new THREE.Box3().setFromObject(root);let size=box.getSize(new THREE.Vector3());
+  let height=Math.max(size.y,size.x*.8,size.z*.8,.001);root.scale.setScalar(3.25/height);root.updateMatrixWorld(true);
+  box=new THREE.Box3().setFromObject(root);const center=box.getCenter(new THREE.Vector3());
+  root.position.x-=center.x;root.position.z-=center.z;root.position.y-=box.min.y-.085;root.updateMatrixWorld(true);
+  const normalized=new THREE.Box3().setFromObject(root);return {height:normalized.max.y-normalized.min.y,center:normalized.getCenter(new THREE.Vector3())};
+ }
+ async function load3DModel(model){
+  const THREE=lib.THREE;clearModel();
+  let root;
+  const url='assets/cf3d/models/'+model.file;
+  if(model.type==='glb'){
+   const loader=new lib.GLTFLoader();loader.setCrossOrigin('anonymous');const gltf=await loader.loadAsync(url);
+   root=gltf.scene||gltf.scenes?.[0];if(!root)throw new Error('Scene 3D tidak ditemukan pada file model.');
+   if(Array.isArray(gltf.animations)&&gltf.animations.length){
+    const pose=gltf.animations.find(clip=>/t.?pose|bind.?pose|a.?pose/i.test(clip.name));
+    const clip=pose||gltf.animations[0];mixer=new THREE.AnimationMixer(root);const action=mixer.clipAction(clip);action.play();
+    if(pose){action.paused=true;action.time=0;mixer.update(0);}
+   }
+  }else{
+   const loader=new lib.STLLoader();const geometry=await loader.loadAsync(url);geometry.computeVertexNormals();
+   const material=new THREE.MeshStandardMaterial({color:0xcac3dc,roughness:.64,metalness:.12});
+   const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;root=new THREE.Group();root.add(mesh);
+  }
+  root.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(mat=>{if(mat){if(mat.roughness!==undefined)mat.roughness=Math.max(.38,mat.roughness);mat.needsUpdate=true;}});}}});
+  const fit=normalizeModel(root,model.type==='stl');scene.add(root);activeRoot=root;
+  const y=Math.max(.9,fit.height*.51);controls.target.set(0,y,0);
+  const dist=Math.max(5.4,fit.height*2.55);camera.position.set(dist*.68,fit.height*.82,dist*.88);
+  controls.minDistance=Math.max(2.1,fit.height*.65);controls.maxDistance=Math.max(13,fit.height*4.2);
+  controls.minPolarAngle=.16;controls.maxPolarAngle=1.47;controls.update();
+  $('jg3dLoading').hidden=true;
+ }
+ function onCanvasPointerUp(event){
+  if(!activeRoot)return;const now=performance.now(),point={x:event.clientX,y:event.clientY};
+  if(now-lastTap<360&&lastTapPoint&&Math.hypot(point.x-lastTapPoint.x,point.y-lastTapPoint.y)<34){
+   const rect=canvas.getBoundingClientRect();ndc.x=((point.x-rect.left)/rect.width)*2-1;ndc.y=-((point.y-rect.top)/rect.height)*2+1;
+   raycaster.setFromCamera(ndc,camera);const hits=raycaster.intersectObject(activeRoot,true);
+   if(hits.length){focusGoal=hits[0].point.clone();toast('FOKUS KAMERA DIPINDAHKAN');}
+   lastTap=0;lastTapPoint=null;return;
+  }
+  lastTap=now;lastTapPoint=point;
+ }
+ function frame(){
+  if(!viewer.classList.contains('is-open')||!renderer)return;
+  animationFrame=requestAnimationFrame(frame);
+  const delta=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(delta);
+  if(focusGoal&&controls){controls.target.lerp(focusGoal,.095);if(controls.target.distanceTo(focusGoal)<.015){controls.target.copy(focusGoal);focusGoal=null;}}
+  controls?.update();renderer.render(scene,camera);
+ }
+ async function openModel(model){
+  selectedModel=model;modelName.textContent=model.name;loading.hidden=false;loading.textContent='MEMUAT '+model.name.toUpperCase()+'…';
+  closeCharacterMenu();viewer.classList.add('is-open');viewer.setAttribute('aria-hidden','false');document.body.classList.add('lock');
+  try{
+   lib=lib||await getLib();initScene();
+   await load3DModel(model);clock.start();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(frame);
+  }catch(error){console.error('CF 3D preview:',error);loading.hidden=false;loading.textContent=String(error?.message||'MODEL GAGAL DIMUAT');}
+ }
+ function closeViewer(){
+  viewer.classList.remove('is-open');viewer.setAttribute('aria-hidden','true');document.body.classList.remove('lock');closeCharacterMenu();cancelAnimationFrame(animationFrame);
+ }
+ // Keep canvas rendering paused while the full-screen viewer is closed.
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(animationFrame);else if(viewer.classList.contains('is-open')&&renderer){clock.start();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(frame);}});
+ window.addEventListener('jg-home-view-change',event=>{if(event.detail?.view!=='cf3d'&&viewer.classList.contains('is-open'))closeViewer();});
 })();
 </script>
 
