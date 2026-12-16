@@ -1002,7 +1002,7 @@ html,body{max-width:100%;overflow-x:hidden}
   text-shadow:0 0 4px rgba(255,30,65,.95),0 0 11px rgba(255,30,65,.58);
   pointer-events:none;user-select:none;
 }
-.toast[role="status"]{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10050;white-space:pre-line;text-align:center;}
+.toast[role="status"]{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10050;}
 
 /* PET: ikon telapak kaki dan label SOON yang menyatu dengan tema aktif. */
 #jgCategoryHub #nav .nv[data-id="pet"]{
@@ -2724,7 +2724,7 @@ const IC={
 const NAV=[
   ["home","ALOK & IGNIS","char"],
   ["ready","CONFIG SIAP PAKAI","ready"],
-  ["gloo","GLOO WALL","gloo","https://glo.jayn.my.id/"],
+  ["gloo","GLOO WAL","gloo","https://glo.jayn.my.id/"],
   ["w6","CHAT","chat","https://jaynzz.lovable.app/chat"],
   ["w2","BACKSOUND LOBI","snd","https://x.jaynzz.workers.dev/"],
   ["w3","CONFIG M1887","gun","https://xx.jayn-js.workers.dev/"],
@@ -2742,16 +2742,6 @@ function showRepairNotice(){
   notice.classList.add("on");
   window.clearTimeout(jgRepairNoticeTimer);
   jgRepairNoticeTimer=window.setTimeout(()=>notice.classList.remove("on"),3200);
-}
-function showGlooRepairNotice(){
-  const notice=$("#toast");
-  if(!notice)return;
-  notice.textContent="FITUR INI TIDAK BISA DI GUNAKAN\nDEVELOPER SEDANG MELAKUKAN PEMBAHARUAN ITEM OB56";
-  notice.setAttribute("role","status");
-  notice.setAttribute("aria-live","polite");
-  notice.classList.add("on");
-  window.clearTimeout(jgRepairNoticeTimer);
-  jgRepairNoticeTimer=window.setTimeout(()=>notice.classList.remove("on"),8000);
 }
 function showPetSoonNotice(){
   const notice=$("#toast");
@@ -2797,15 +2787,6 @@ NAV.forEach(([id,label,icon])=>{
     soonBadge.title="Segera mendatang";
     button.append(soonBadge);
     button.addEventListener("click",showPetSoonNotice);
-  }else if(id==="gloo"||id==="w4"){
-    button.classList.add("jg-under-repair");
-    const repairMark=document.createElement("b");
-    repairMark.className="jg-repair-mark";
-    repairMark.textContent="×";
-    repairMark.setAttribute("aria-hidden","true");
-    repairMark.title="Dalam pembaruan";
-    button.append(repairMark);
-    button.addEventListener("click",showGlooRepairNotice);
   }else if(id==="w2"||id==="w3"){
     button.classList.add("jg-under-repair");
     const repairMark=document.createElement("b");
